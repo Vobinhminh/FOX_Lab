@@ -1,3 +1,6 @@
 {
-  "version": "6.5.32-full-optimized"
+  "version": "1.2.6",
+  "build": "20261129-05",
+  "forceUpdate": true,
+  "changelog": "Đồng bộ phiên bản 1.2.6-v5: Kết nối giọng đọc từ tts-khoahoc.js (KhoaHocTTS qua GAS) cho Trợ lý AI với dự phòng speechSynthesis trình duyệt."
 }
