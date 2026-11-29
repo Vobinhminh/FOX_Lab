@@ -1,6 +1,3 @@
 {
-  "version": "1.2.9",
-  "build": "20261129-08",
-  "forceUpdate": true,
-  "changelog": "Đồng bộ phiên bản 1.2.9-v8: Gỡ nút loa trên thanh tiêu đề Chatbox, bổ sung nút Copy cạnh nút Nghe ở từng tin nhắn AI và khôi phục thanh gợi ý câu hỏi nhanh theo từng cổng/vai trò."
+  "version": "6.5.32-full-optimized"
 }
