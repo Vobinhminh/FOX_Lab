@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style"content="black-translucent">
   <title>Cổng Điểm Danh & Trạm AI Trung Học Phổ Thông</title>
   <script>
-      const APP_VERSION ="1.2.6"; // Cập nhật số này mỗi khi sửa file
+      const APP_VERSION ="1.2.9"; // Cập nhật số này mỗi khi sửa file
 
       async function checkAppUpdate() {
         try {
@@ -125,6 +125,12 @@
     }
     .ai-scanning-ring {
       animation: pulseBorder 2s infinite;
+    }
+    .chat-tts-bubble-btn.is-speaking {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      border-color: #a5b4fc;
+      animation: pulse 1.5s infinite;
     }
   </style>
 </head>
@@ -1116,15 +1122,6 @@
           </div>
         </div>
         <div class="flex items-center gap-1">
-          <button type="button"id="btnToggleChatTts"
-                  onclick="handleChatTtsButtonClick(event)"
-                  onpointerdown="startChatTtsLongPress(event)"
-                  onpointerup="cancelChatTtsLongPress()"
-                  onpointerleave="cancelChatTtsLongPress()"
-                  title="Đang tắt đọc giọng nói (Bấm để bật • Nhấn giữ để nghe lại)"
-                  class="text-white text-xs font-bold px-2 py-1 rounded-lg hover:bg-white/30 transition select-none flex items-center justify-center">
-            <svg class="w-4 h-4 inline-block"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2"stroke-linecap="round"stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23"y1="9"x2="17"y2="15"></line><line x1="17"y1="9"x2="23"y2="15"></line></svg>
-          </button>
           <button type="button"onclick="resetChatConversation()"title="Làm mới cuộc trò chuyện"
                   class="text-white/75 hover:text-white text-xs font-bold px-2 py-1 rounded-lg hover:bg-white/10 transition">
             ↺
@@ -1137,14 +1134,34 @@
       </div>
 
       <!-- Khung tin nhắn -->
-      <div id="chatMessagesContainer"class="p-3.5 h-80 overflow-y-auto space-y-3 bg-slate-50 text-xs">
+      <div id="chatMessagesContainer"class="p-3.5 h-72 overflow-y-auto space-y-3 bg-slate-50 text-xs">
         <div class="flex items-start gap-2.5">
           <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"data-bot-avatar="true"alt="Bot"
                class="w-7 h-7 rounded-xl object-cover border border-indigo-200 shrink-0 mt-0.5 shadow-sm"/>
           <div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-slate-700 shadow-sm leading-relaxed">
-            Xin chào! Mình là<strong>Trợ lý AI Điểm Danh THPT</strong>. Bạn cần hướng dẫn sử dụng cổng điểm danh, xin nghỉ phép hay tra cứu chuyên cần?
+            <div class="chat-bot-msg-body">Xin chào! Mình là<strong>Trợ lý AI Điểm Danh THPT</strong>. Bạn cần hướng dẫn sử dụng cổng điểm danh, xin nghỉ phép hay tra cứu chuyên cần?</div>
+            <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
+              <button type="button" onclick="copySpecificChatBubble(this)" class="chat-copy-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">Copy</button>
+              <button type="button" onclick="speakSpecificChatBubble(this)" class="chat-tts-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 transition">Nghe</button>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Thanh gợi ý câu hỏi động theo từng thẻ/cổng -->
+      <div id="chatQuickSuggestionsBar" class="px-3 py-2 bg-slate-100 border-t border-slate-200 flex gap-1.5 overflow-x-auto">
+        <button type="button" onclick="sendQuickChatPrompt('Hướng dẫn cách chọn lớp và nhập mã PIN điểm danh')"
+                class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+          🔐 Cách đăng nhập &amp; PIN
+        </button>
+        <button type="button" onclick="sendQuickChatPrompt('Cách học sinh gửi đơn xin nghỉ phép trực tuyến')"
+                class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+          📝 Xin nghỉ phép online
+        </button>
+        <button type="button" onclick="sendQuickChatPrompt('Giáo viên/Giám thị đăng nhập xem thống kê ở đâu?')"
+                class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+          📊 Xem thống kê
+        </button>
       </div>
 
       <!-- Thanh trạng thái nhận diện giọng nói -->
@@ -2163,7 +2180,7 @@
 
     function logoutUser() {
       stopChatVoiceInput();
-      if (window.KhoaHocTTS && typeof window.KhoaHocTTS.stop === "function") window.KhoaHocTTS.stop();
+      if ((window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)) && typeof (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop === "function") (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop();
       if ("speechSynthesis"in window) window.speechSynthesis.cancel();
       stopQrScanner();
       stopAiScanner();
@@ -3999,11 +4016,71 @@
       };
     }
 
-    function syncChatPortalContext() {
+    const PORTAL_DEFAULT_SUGGESTIONS = {
+      "Cổng điểm danh": [
+        "Hướng dẫn cách chọn lớp và nhập mã PIN điểm danh",
+        "Cách học sinh gửi đơn xin nghỉ phép trực tuyến",
+        "Giáo viên/Giám thị đăng nhập xem thống kê ở đâu?",
+        "Quên mã PIN lớp thì xử lý thế nào?"
+      ],
+      "Thẻ Học sinh": [
+        "Xin nghỉ phép buổi sáng hôm nay vì bị ốm",
+        "Xem lại quy định nề nếp và đi học đúng giờ",
+        "Mình đang căng thẳng trước kỳ thi, cho mình lời khuyên",
+        "Cách ôn tập hiệu quả các môn tự nhiên THPT"
+      ],
+      "Thẻ Giáo viên/Giám thị": [
+        "Thống kê tiến độ nộp điểm danh toàn trường hôm nay",
+        "Kiểm tra lớp hôm nay đã nộp điểm danh chưa?",
+        "Gợi ý biện pháp nhắc nhở học sinh đi học muộn khéo léo",
+        "Cách xử lý khi lớp báo cáo nhầm sĩ số"
+      ],
+      "Trạm AI": [
+        "Giải thích cách hoạt động của hệ thống điểm danh thông minh",
+        "Cách sử dụng trợ lý AI cho giáo viên và học sinh"
+      ]
+    };
+
+    function renderChatSuggestionChips(list) {
+      const bar = document.getElementById("chatQuickSuggestionsBar");
+      if (!bar) return;
+      const items = Array.isArray(list) && list.length > 0 ? list : PORTAL_DEFAULT_SUGGESTIONS["Cổng điểm danh"];
+      bar.innerHTML = items.map(q => `
+        <button type="button" onclick="sendQuickChatPrompt('${escapeAttr(q)}')"
+                class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+          ${escapeHtml(q)}
+        </button>
+      `).join("");
+    }
+
+    async function syncChatPortalContext(fetchRemoteSuggestions = false) {
       const ctx = getCurrentChatPortalContext();
       const badge = document.getElementById("chatPortalBadge");
       if (badge) {
         badge.textContent = ctx.currentTab;
+      }
+      renderChatSuggestionChips(PORTAL_DEFAULT_SUGGESTIONS[ctx.currentTab]);
+
+      if (fetchRemoteSuggestions) {
+        try {
+          const res = await fetch(CHATBOX_WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "getChatSuggestions",
+              args: [ctx.currentTab, ctx.userRole]
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+              renderChatSuggestionChips(data.suggestions);
+            }
+            if (data && data.portalLabel && badge) {
+              badge.textContent = data.portalLabel;
+            }
+          }
+        } catch (_) {}
       }
     }
 
@@ -4311,8 +4388,8 @@
 
       if (!CHAT_VOICE_STATE.ttsEnabled) {
         CHAT_VOICE_STATE.speakQueueToken++;
-        if (window.KhoaHocTTS && typeof window.KhoaHocTTS.stop === "function") {
-          window.KhoaHocTTS.stop();
+        if ((window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)) && typeof (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop === "function") {
+          (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop();
         }
         if ("speechSynthesis"in window) {
           window.speechSynthesis.cancel();
@@ -4343,17 +4420,14 @@
         if (!vietnamesePlain) return;
 
         // Ưu tiên kết nối giọng đọc GAS qua module tts-khoahoc.js (KhoaHocTTS)
-        if (window.KhoaHocTTS && typeof window.KhoaHocTTS.speak === "function") {
-          const ttsBtn = document.getElementById("btnToggleChatTts");
+        if ((window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)) && typeof (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).speak === "function") {
           try {
-            window.KhoaHocTTS.configure({ voice: "vi-VN-Neural2-A", speakingRate: 1.05 });
-            await window.KhoaHocTTS.speak(vietnamesePlain, ttsBtn);
+            (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).configure({ voice: "vi-VN-Neural2-A", speakingRate: 1.05 });
+            await (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).speak(vietnamesePlain, null);
             if (currentToken !== CHAT_VOICE_STATE.speakQueueToken) return;
-            updateChatTtsButtonVisual();
             return;
           } catch (_) {
             if (currentToken !== CHAT_VOICE_STATE.speakQueueToken) return;
-            updateChatTtsButtonVisual();
           }
         }
 
@@ -4529,7 +4603,7 @@
       const willOpen = typeof forceState ==="boolean"? forceState : win.classList.contains("hidden");
       if (willOpen) {
         win.classList.remove("hidden");
-        syncChatPortalContext();
+        syncChatPortalContext(true);
         const input = document.getElementById("chatInputField");
         if (input) setTimeout(() =>input.focus(), 120);
       } else {
@@ -4540,7 +4614,7 @@
 
     function resetChatConversation() {
       stopChatVoiceInput();
-      if (window.KhoaHocTTS && typeof window.KhoaHocTTS.stop === "function") window.KhoaHocTTS.stop();
+      if ((window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)) && typeof (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop === "function") (window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)).stop();
       if ("speechSynthesis"in window) window.speechSynthesis.cancel();
       const container = document.getElementById("chatMessagesContainer");
       const ctx = getCurrentChatPortalContext();
@@ -4553,11 +4627,72 @@
           <img src="${CHATBOT_AVATAR_URI}"alt="Bot"
                class="w-7 h-7 rounded-xl object-cover border border-indigo-200 shrink-0 mt-0.5 shadow-sm"/>
           <div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-slate-700 shadow-sm leading-relaxed">
-            ${greeting}
+            <div class="chat-bot-msg-body">${greeting}</div>
+            <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
+              <button type="button" onclick="copySpecificChatBubble(this)" class="chat-copy-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">Copy</button>
+              <button type="button" onclick="speakSpecificChatBubble(this)" class="chat-tts-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 transition">Nghe</button>
+            </div>
           </div>
         </div>
       `;
-      syncChatPortalContext();
+      syncChatPortalContext(true);
+    }
+
+    async function copySpecificChatBubble(btn) {
+      if (!btn) return;
+      const bubble = btn.closest(".max-w-\\[85\\\%\\]") || btn.parentElement.parentElement;
+      const bodyEl = bubble ? bubble.querySelector(".chat-bot-msg-body") : null;
+      const rawText = (bodyEl ? bodyEl.innerText : (bubble ? bubble.innerText : "")).trim();
+      if (!rawText) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(rawText);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = rawText;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const prev = btn.textContent;
+        btn.textContent = "Đã copy";
+        btn.classList.add("bg-emerald-100", "text-emerald-800", "border-emerald-300");
+        showToast("Đã sao chép nội dung tin nhắn!", "success");
+        setTimeout(() => {
+          btn.textContent = prev || "Copy";
+          btn.classList.remove("bg-emerald-100", "text-emerald-800", "border-emerald-300");
+        }, 1800);
+      } catch (_) {
+        showToast("Không thể sao chép tự động trên trình duyệt này.", "warning");
+      }
+    }
+
+    function speakSpecificChatBubble(btn) {
+      if (!btn) return;
+      const bubble = btn.closest(".max-w-\\[85\\\%\\]") || btn.parentElement.parentElement;
+      const bodyEl = bubble ? bubble.querySelector(".chat-bot-msg-body") : null;
+      const rawText = (bodyEl ? bodyEl.innerText : (bubble ? bubble.innerText : "")).trim();
+      if (!rawText) return;
+
+      CHAT_VOICE_STATE.lastBotReplyText = rawText;
+      const vietnamesePlain = normalizeTextFor100PercentVietnamese(rawText);
+      if (!vietnamesePlain) return;
+
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+
+      const ttsMod = window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null);
+      if (ttsMod && typeof ttsMod.speak === "function") {
+        ttsMod.configure({ voice: "vi-VN-Neural2-A", speakingRate: 1.05 });
+        ttsMod.speak(vietnamesePlain, btn);
+      } else {
+        speakChatBotReply(rawText, true);
+      }
     }
 
     function formatChatBubbleHtml(rawText) {
@@ -4582,7 +4717,13 @@
         row.innerHTML =`
           <img src="${CHATBOT_AVATAR_URI}"alt="Bot"
                class="w-7 h-7 rounded-xl object-cover border border-indigo-200 shrink-0 mt-0.5 shadow-sm"/>
-          <div class="max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm p-3 shadow-sm whitespace-pre-line leading-relaxed">${formatChatBubbleHtml(text)}</div>
+          <div class="max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm p-3 shadow-sm leading-relaxed">
+            <div class="chat-bot-msg-body whitespace-pre-line">${formatChatBubbleHtml(text)}</div>
+            <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-end gap-1.5">
+              <button type="button" onclick="copySpecificChatBubble(this)" class="chat-copy-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 transition">Copy</button>
+              <button type="button" onclick="speakSpecificChatBubble(this)" class="chat-tts-bubble-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 transition">Nghe</button>
+            </div>
+          </div>
         `;
         container.appendChild(row);
       }
@@ -4682,6 +4823,14 @@
       } finally {
         btn.disabled = false;
         btn.textContent ="Gửi";
+      }
+    }
+
+    function sendQuickChatPrompt(promptText) {
+      const input = document.getElementById("chatInputField");
+      if (input) {
+        input.value = promptText;
+        handleChatBoxSubmit(new Event("submit"));
       }
     }
 
@@ -4803,6 +4952,475 @@
       return String(str ||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
     }
   </script>
-  <script src="./tts-khoahoc.js"></script>
+  <script>
+/**
+ * Module Giọng đọc AI Tiếng Việt Chuẩn Khoa học (v4.2 - FOX-Lab Edition)
+ * Hỗ trợ: Dịch công thức LaTeX ->Tiếng Việt + SSML + Tự động chia nhỏ đoạn dài + GAS Proxy
+ */
+const KhoaHocTTS = (function () {
+  // ================= CẤU HÌNH KẾT NỐI GAS =================
+  const CONFIG = {
+    // URL Web App Google Apps Script FOX-Lab
+    gasWebAppUrl:'https://script.google.com/macros/s/AKfycbwllsi_eXt98JRwTDyHPtD8qtgx6nnyhnDD8sSk5mIgEeB0EGLHkIwydpATOWohKJLuEg/exec',
+    voice:'vi-VN-Neural2-A', //'vi-VN-Neural2-A'(Giọng Nữ) hoặc'vi-VN-Neural2-D'(Giọng Nam)
+    speakingRate: 1.0, // Tốc độ đọc (0.85 - 1.15)
+    maxChunkChars: 900 // Độ dài tối đa mỗi đoạn gửi lên TTS
+  };
+  // ========================================================
+
+  let currentAudio = null;
+  let currentBtn = null;
+  let activeUtterance = null;
+  let fallbackTimerId = null;
+  let isStoppedByUser = false;
+  const audioCache = new Map();
+
+  // 0. Bộ dịch cú pháp LaTeX sang cách đọc tiếng Việt tự nhiên
+  function chuyenDoiLaTeX(text) {
+    text = text.replace(/\$\$([\s\S]*?)\$\$/g,'$1');
+    text = text.replace(/\$([^$\n]+?)\$/g,'$1');
+    text = text.replace(/\\\[([\s\S]*?)\\\]/g,'$1');
+    text = text.replace(/\\\(([\s\S]*?)\\\)/g,'$1');
+
+    // Phân số \frac{tử}{mẫu} hoặc \dfrac{tử}{mẫu} (lặp 3 lần hỗ trợ phân số lồng nhau)
+    for (let i = 0; i< 3; i++) {
+      text = text.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1 phần $2');
+    }
+
+    // Căn bậc n và căn bậc hai
+    text = text.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g,'căn bậc $1 của $2');
+    for (let i = 0; i< 2; i++) {
+      text = text.replace(/\\sqrt\{([^{}]+)\}/g,'căn bậc hai của $1');
+    }
+
+    // Lũy thừa & chỉ số dưới trong Vật lý/Toán
+    text = text.replace(/\^\{2\}/g,'bình phương');
+    text = text.replace(/\^\{3\}/g,'lập phương');
+    text = text.replace(/\^\{([^{}]+)\}/g,'mũ $1');
+    text = text.replace(/\^2\b/g,'bình phương');
+    text = text.replace(/\^3\b/g,'lập phương');
+    text = text.replace(/\^([a-zA-Z0-9])/g,'mũ $1');
+    text = text.replace(/_\{([^{}]+)\}/g,'$1');
+    text = text.replace(/_([a-zA-Z0-9])/g,'$1');
+
+    const latexDict = [
+      { regex: /\\Delta\b/g, replace:'đen-ta'},
+      { regex: /\\delta\b/g, replace:'đen-ta'},
+      { regex: /\\omega\b/g, replace:'ô-mê-ga'},
+      { regex: /\\Omega\b/g, replace:'ôm'},
+      { regex: /\\pi\b/g, replace:'pi'},
+      { regex: /\\lambda\b/g, replace:'lam-đa'},
+      { regex: /\\varphi\b|\\phi\b|\\Phi\b/g, replace:'phi'},
+      { regex: /\\alpha\b/g, replace:'an-pha'},
+      { regex: /\\beta\b/g, replace:'bê-ta'},
+      { regex: /\\gamma\b/g, replace:'gam-ma'},
+      { regex: /\\theta\b/g, replace:'thê-ta'},
+      { regex: /\\mu\b/g, replace:'muy'},
+      { regex: /\\rho\b/g, replace:'rô'},
+      { regex: /\\sigma\b/g, replace:'xích-ma'},
+      { regex: /\\varepsilon\b|\\epsilon\b/g, replace:'ép-xi-lon'},
+
+      { regex: /\\times\b|\\cdot\b/g, replace:'nhân'},
+      { regex: /\\div\b/g, replace:'chia'},
+      { regex: /\\pm\b/g, replace:'cộng trừ'},
+      { regex: /\\approx\b/g, replace:'xấp xỉ'},
+      { regex: /\\neq\b/g, replace:'khác'},
+      { regex: /\\leq\b|\\le\b/g, replace:'nhỏ hơn hoặc bằng'},
+      { regex: /\\geq\b|\\ge\b/g, replace:'lớn hơn hoặc bằng'},
+      { regex: /\\Rightarrow\b|\\implies\b|\\rightarrow\b|\\to\b/g, replace:'suy ra'},
+      { regex: /\\Leftrightarrow\b|\\iff\b/g, replace:'tương đương'},
+      { regex: /\\infty\b/g, replace:'vô cùng'},
+      { regex: /\\circ\b/g, replace:'độ'},
+
+      { regex: /\\sin\b/g, replace:'sin'},
+      { regex: /\\cos\b/g, replace:'cốt'},
+      { regex: /\\tan\b/g, replace:'tang'},
+      { regex: /\\cot\b/g, replace:'cô-tang'},
+      { regex: /\\log\b/g, replace:'lô-ga-rít'},
+      { regex: /\\ln\b/g, replace:'lô-ga-rít tự nhiên của'},
+
+      { regex: /\\(?:text|mathrm|mathbf|unit)\{([^{}]+)\}/g, replace:'$1'},
+      { regex: /\\left|\\right|\\,|\\;|\\!/g, replace:' '},
+      { regex: /[{}]/g, replace:''}
+    ];
+
+    latexDict.forEach((item) =>{
+      text = text.replace(item.regex, item.replace);
+    });
+
+    return text;
+  }
+
+  // 1. Chuẩn hóa thuật ngữ & đơn vị Vật lý - Khoa học thành chữ thuần
+  function chuanHoaVanBanThuan(rawText) {
+    let text = chuyenDoiLaTeX(rawText);
+
+    text = text
+      .replace(/<[^>]*>?/gm,' ')
+      .replace(/[*#_`~]/g,'');
+
+    const tuDienKhoaHoc = [
+      { regex: /(\d+)\s*Hz\b/gi, replace:'$1 Héc'},
+      { regex: /(\d+)\s*kHz\b/gi, replace:'$1 ki-lô-héc'},
+      { regex: /(\d+)\s*dB\b/gi, replace:'$1 đề-xi-ben'},
+      { regex: /(\d+)\s*mA\b/g, replace:'$1 mi-li-am-pe'},
+      { regex: /(\d+)\s*A\b/g, replace:'$1 am-pe'},
+      { regex: /(\d+)\s*V\b/g, replace:'$1 vôn'},
+      { regex: /(\d+)\s*W\b/g, replace:'$1 oát'},
+      { regex: /(\d+)\s*Ω\b/g, replace:'$1 ôm'},
+
+      { regex: /m\/s²|m\/s\^2/gi, replace:'mét trên giây bình phương'},
+      { regex: /m\/s/gi, replace:'mét trên giây'},
+      { regex: /km\/h/gi, replace:'ki-lô-mét trên giờ'},
+      { regex: /(\d+)\s*ms\b/g, replace:'$1 mi-li-giây'},
+      { regex: /(\d+)\s*°C/g, replace:'$1 độ Xê'},
+
+      { regex: /λ/g, replace:'lam-đa'},
+      { regex: /ω/g, replace:'ô-mê-ga'},
+      { regex: /φ/g, replace:'phi'},
+      { regex: /Δ/g, replace:'đen-ta'},
+      { regex: /π/g, replace:'pi'},
+      { regex: /√\(([^)]+)\)/g, replace:'căn bậc hai của $1'},
+      { regex: /√(\w+)/g, replace:'căn bậc hai của $1'},
+      { regex: /≈/g, replace:'xấp xỉ'},
+      { regex: /≠/g, replace:'khác'},
+      { regex: /≤/g, replace:'nhỏ hơn hoặc bằng'},
+      { regex: /≥/g, replace:'lớn hơn hoặc bằng'},
+      { regex: /⇒|→/g, replace:'suy ra'},
+      { regex: /⇔/g, replace:'tương đương'},
+      { regex: /×/g, replace:'nhân'},
+      { regex: /÷/g, replace:'chia'},
+      { regex: /²/g, replace:'bình phương'},
+      { regex: /³/g, replace:'lập phương'},
+
+      { regex: /\bCO2\b|\bCO₂\b/g, replace:'Cê Ô hai'},
+      { regex: /\bH2O\b|\bH₂O\b/g, replace:'Hát hai Ô'},
+      { regex: /\bO2\b|\bO₂\b/g, replace:'Ô-xi'}
+    ];
+
+    tuDienKhoaHoc.forEach((item) =>{
+      text = text.replace(item.regex, item.replace);
+    });
+
+    // Đọc dấu chấm thập phân thành"phẩy"(3.14 ->3 phẩy 14)
+    text = text.replace(/(\d+)\.(\d+)/g,'$1 phẩy $2');
+    return text;
+  }
+
+  // 2. Chuyển đổi đoạn văn bản sang thẻ SSML
+  function taoChuoiSSML(rawText) {
+    let text = chuanHoaVanBanThuan(rawText);
+
+    text = text
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;');
+
+    text = text.replace(/\n{2,}/g,'<break time="550ms"/>');
+    text = text.replace(/\n/g,'<break time="350ms"/>');
+
+    text = text.replace(
+      /([A-Za-zÀ-ỹ0-9\(\)\/\+\-\s]{1,30})\s*=\s*([A-Za-zÀ-ỹ0-9\(\)\/\+\-\s\.,]{1,40})/g,
+      '<prosody rate="92%">$1<break time="180ms"/>bằng<break time="180ms"/>$2</prosody><break time="250ms"/>'
+    );
+
+    text = text.replace(
+      /\b(suy ra|tương đương|ta có|thay số)\b/gi,
+      '<break time="250ms"/>$1<break time="150ms"/>'
+    );
+
+    text = text.replace(/\s+/g,' ').trim();
+    return`<speak>${text}</speak>`;
+  }
+
+  // Chia nhỏ văn bản dài theo câu để không vượt quá giới hạn ký tự Google TTS
+  function chiaNhoVanBan(rawText, maxLen) {
+    const sentences = rawText.split(/(?<=[.!?;\n])\s+/);
+    const chunks = [];
+    let current ='';
+
+    for (const s of sentences) {
+      if ((current +' '+ s).length >maxLen && current.trim()) {
+        chunks.push(current.trim());
+        current = s;
+      } else {
+        current = current ? (current +' '+ s) : s;
+      }
+    }
+    if (current.trim()) chunks.push(current.trim());
+    return chunks.length ? chunks : [rawText];
+  }
+
+  function chiaCauNganTrinhDuyet(plainText, maxLen = 160) {
+    const rawSentences = plainText.split(/(?<=[.!?;:\n])\s+/);
+    const out = [];
+    let buf ='';
+    for (const part of rawSentences) {
+      const seg = part.trim();
+      if (!seg) continue;
+      if (seg.length >maxLen) {
+        if (buf) { out.push(buf.trim()); buf =''; }
+        const words = seg.split(/\s+/);
+        let sub ='';
+        for (const w of words) {
+          if ((sub +' '+ w).length >maxLen && sub) {
+            out.push(sub.trim());
+            sub = w;
+          } else {
+            sub = sub ? (sub +' '+ w) : w;
+          }
+        }
+        if (sub) out.push(sub.trim());
+      } else if ((buf +' '+ seg).length >maxLen && buf) {
+        out.push(buf.trim());
+        buf = seg;
+      } else {
+        buf = buf ? (buf +' '+ seg) : seg;
+      }
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out.length ? out : [plainText];
+  }
+
+  function unlockBrowserSpeech() {
+    if (!('speechSynthesis'in window)) return;
+    try {
+      window.speechSynthesis.getVoices();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const silent = new SpeechSynthesisUtterance('');
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+    } catch (e) {}
+  }
+
+  // 3. Gọi Google Apps Script Proxy
+  async function fetchAudioFromGAS(ssmlString, plainChunk) {
+    const controller = new AbortController();
+    const timerId = setTimeout(() =>controller.abort(), 25000);
+    try {
+      const response = await fetch(CONFIG.gasWebAppUrl, {
+        method:'POST',
+        headers: {'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({
+          action:'tts',
+          ssml: ssmlString,
+          plainText: plainChunk,
+          voice: CONFIG.voice,
+          rate: CONFIG.speakingRate
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timerId);
+
+      if (!response.ok) throw new Error('Không thể kết nối tới GAS Web App');
+      const result = await response.json();
+
+      if (result.status !=='success'|| !result.audioBase64) {
+        throw new Error(result.message ||'GAS trả về lỗi SSML hoặc dữ liệu rỗng');
+      }
+
+      const mimeType = result.mimeType ||'audio/mp3';
+      return`data:${mimeType};base64,${result.audioBase64}`;
+    } catch (err) {
+      clearTimeout(timerId);
+      throw err;
+    }
+  }
+
+  // Phát 1 file audio base64 và chờ kết thúc
+  function playAudioPromise(audioSrc, btn) {
+    return new Promise((resolve, reject) =>{
+      if (isStoppedByUser) return resolve();
+      currentAudio = new Audio(audioSrc);
+      currentAudio.onplay = () =>updateBtnUI(btn,'Dừng đọc', true);
+      currentAudio.onended = () =>{
+        currentAudio = null;
+        resolve();
+      };
+      currentAudio.onerror = (e) =>{
+        currentAudio = null;
+        reject(e);
+      };
+      currentAudio.play().catch(reject);
+    });
+  }
+
+  // 4. Dự phòng bằng giọng trình duyệt
+  function speakFallbackBrowser(rawText, btn) {
+    if (!('speechSynthesis'in window)) {
+      resetState();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    } catch (e) {}
+
+    const plainText = chuanHoaVanBanThuan(rawText)
+      .replace(/\n+/g,'.')
+      .replace(/\s*=\s*/g,'bằng')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    if (!plainText) {
+      resetState();
+      return;
+    }
+
+    const chunks = chiaCauNganTrinhDuyet(plainText, 160);
+    const voices = window.speechSynthesis.getVoices().filter((v) =>v.lang && v.lang.toLowerCase().includes('vi'));
+    const preferredVoice = voices.length >0
+      ? (voices.find((v) =>/HoaiMy|NamMinh|Google|Microsoft/i.test(v.name)) || voices[0])
+      : null;
+
+    let idx = 0;
+
+    function speakNextChunk() {
+      if (isStoppedByUser || idx >= chunks.length) {
+        activeUtterance = null;
+        resetState();
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(chunks[idx]);
+      utterance.lang ='vi-VN';
+      utterance.rate = CONFIG.speakingRate;
+      if (preferredVoice) utterance.voice = preferredVoice;
+      activeUtterance = utterance;
+
+      utterance.onstart = () =>updateBtnUI(btn,'Dừng đọc', true);
+      utterance.onend = () =>{
+        if (isStoppedByUser) return;
+        idx++;
+        speakNextChunk();
+      };
+      utterance.onerror = (ev) =>{
+        const errCode = ev && ev.error ? ev.error :'';
+        if (isStoppedByUser || errCode ==='canceled'|| errCode ==='interrupted') return;
+        console.warn('[SpeechSynthesis Error]:', errCode);
+        activeUtterance = null;
+        if (btn) {
+          updateBtnUI(btn,'Chưa có giọng đọc', false);
+          setTimeout(() =>{
+            if (!currentBtn && btn.textContent.includes('Chưa có giọng đọc')) {
+              updateBtnUI(btn,'Nghe', false);
+            }
+          }, 2200);
+        }
+        currentBtn = null;
+      };
+
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        activeUtterance = null;
+        resetState();
+      }
+    }
+
+    if (fallbackTimerId) clearTimeout(fallbackTimerId);
+    fallbackTimerId = setTimeout(() =>{
+      fallbackTimerId = null;
+      if (!isStoppedByUser) speakNextChunk();
+    }, 60);
+  }
+
+  // 5. Hàm điều khiển phát / dừng
+  async function toggleSpeak(rawText, buttonElement = null) {
+    if (currentBtn === buttonElement && (currentAudio || activeUtterance || (typeof window.speechSynthesis !=='undefined'&& window.speechSynthesis.speaking))) {
+      stop();
+      return;
+    }
+
+    stop();
+    if (!rawText || !rawText.trim()) return;
+
+    unlockBrowserSpeech();
+    isStoppedByUser = false;
+    currentBtn = buttonElement;
+    updateBtnUI(buttonElement,'Đang tạo giọng...', true);
+
+    try {
+      const chunks = chiaNhoVanBan(rawText, CONFIG.maxChunkChars);
+
+      for (let i = 0; i< chunks.length; i++) {
+        if (isStoppedByUser) break;
+        const plainChunk = chuanHoaVanBanThuan(chunks[i])
+          .replace(/\n+/g,'.')
+          .replace(/\s*=\s*/g,'bằng')
+          .replace(/\s+/g,' ')
+          .trim();
+        const ssmlString = taoChuoiSSML(chunks[i]);
+        const cacheKey = plainChunk || ssmlString;
+        let audioSrc = audioCache.get(cacheKey);
+
+        if (!audioSrc) {
+          audioSrc = await fetchAudioFromGAS(ssmlString, plainChunk);
+          audioCache.set(cacheKey, audioSrc);
+        }
+
+        if (isStoppedByUser) break;
+        await playAudioPromise(audioSrc, buttonElement);
+      }
+
+      if (!isStoppedByUser) resetState();
+
+    } catch (err) {
+      console.warn('[KhoaHocTTS Fallback]:', err.message);
+      if (!isStoppedByUser) {
+        speakFallbackBrowser(rawText, buttonElement);
+      }
+    }
+  }
+
+  function stop() {
+    isStoppedByUser = true;
+    if (fallbackTimerId) {
+      clearTimeout(fallbackTimerId);
+      fallbackTimerId = null;
+    }
+    activeUtterance = null;
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (e) {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis'in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    resetState();
+  }
+
+  function updateBtnUI(btn, label, active) {
+    if (!btn) return;
+    btn.innerHTML = label;
+    active ? btn.classList.add('is-speaking') : btn.classList.remove('is-speaking');
+  }
+
+  function resetState() {
+    updateBtnUI(currentBtn,'Nghe', false);
+    currentBtn = null;
+  }
+
+  // Cho phép đổi cấu hình URL GAS hoặc giọng đọc động từ trang chính
+  function configure(options = {}) {
+    if (options.gasWebAppUrl) CONFIG.gasWebAppUrl = options.gasWebAppUrl;
+    if (options.voice) CONFIG.voice = options.voice;
+    if (options.speakingRate) CONFIG.speakingRate = options.speakingRate;
+  }
+
+  return {
+    speak: toggleSpeak,
+    stop: stop,
+    configure: configure,
+    previewSSML: taoChuoiSSML
+  };
+})();
+(window.KhoaHocTTS || (typeof KhoaHocTTS !== "undefined" ? KhoaHocTTS : null)) = KhoaHocTTS;
+
+  </script>
 </body>
 </html>

@@ -464,3 +464,4 @@ const KhoaHocTTS = (function () {
     previewSSML: taoChuoiSSML
   };
 })();
+window.KhoaHocTTS = KhoaHocTTS;
