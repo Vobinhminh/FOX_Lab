@@ -294,8 +294,14 @@
     scanAndAttachAll();
   }
 
+  let gsScanScheduled = false;
   const observer = new MutationObserver(() => {
-    scanAndAttachAll();
+    if (gsScanScheduled) return;
+    gsScanScheduled = true;
+    requestAnimationFrame(() => {
+      gsScanScheduled = false;
+      scanAndAttachAll();
+    });
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

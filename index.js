@@ -7241,14 +7241,59 @@ async function checkAppVersion() {
             payload.filterBand = `${hp} – ${lp} Hz`;
         }
 
-        // Bảo toàn dữ liệu Phần IV cũ nếu đang đồng bộ các phần khác
-        if (featureType !== "db") {
-            const savedDb = Array.isArray(prev.mucCuongDoAm) && prev.mucCuongDoAm.length > 0
-                ? prev.mucCuongDoAm
-                : (Array.isArray(prev.mucCuongDoAm1) && prev.mucCuongDoAm1.length > 0 ? prev.mucCuongDoAm1 : null);
-            if (savedDb) payload.mucCuongDoAm1 = savedDb;
+        // Bảo toàn và cộng dồn dữ liệu Phần IV (Mức cường độ âm) qua nhiều lần đồng bộ vị trí đo
+        const isBlankSingleDbRow = (row) => {
+            if (!row || typeof row !== "object") return true;
+            return !row.imageBase64 && !(Number(row.lAvg) > 0) && !(Number(row.lMax) > 0) && !(Number(row.lMin) > 0);
+        };
+        const isBlankDualDbRow = (pair) => {
+            if (!pair || typeof pair !== "object") return true;
+            return isBlankSingleDbRow(pair.a) && isBlankSingleDbRow(pair.b);
+        };
+
+        const accumulatedDb1 = Array.isArray(prev.mucCuongDoAm1)
+            ? prev.mucCuongDoAm1.filter(r => !isBlankSingleDbRow(r)).slice(0, 12)
+            : [];
+        const accumulatedDb2 = Array.isArray(prev.mucCuongDoAm2)
+            ? prev.mucCuongDoAm2.filter(p => !isBlankDualDbRow(p)).slice(0, 12)
+            : [];
+
+        if (prev._source !== "report_editor" && String(prev.syncFeature || "") === "db" && Array.isArray(prev.mucCuongDoAm) && prev.mucCuongDoAm.length > 0) {
+            const prevWasDual = Boolean(prev.isDualChannel || prev.dualSource);
+            if (prevWasDual && prev.mucCuongDoAm.length >= 2) {
+                const baseLoc = String(prev.mucCuongDoAm[0].viTri || "Điểm đo").replace(/\s*\(Kênh [AB]\)\s*$/i, "");
+                let resolvedLoc = baseLoc;
+                const sameCount = accumulatedDb2.filter(p => {
+                    const loc = String(p?.a?.viTri || "").replace(/\s*\(Kênh [AB]\)\s*$/i, "");
+                    return loc === baseLoc || loc.startsWith(baseLoc + " (");
+                }).length;
+                if (sameCount > 0) resolvedLoc = `${baseLoc} (${accumulatedDb2.length + 1})`;
+                if (accumulatedDb2.length < 12) {
+                    accumulatedDb2.push({
+                        a: Object.assign({}, prev.mucCuongDoAm[0], { kenh: "Kênh A", viTri: resolvedLoc }),
+                        b: Object.assign({}, prev.mucCuongDoAm[1], { kenh: "Kênh B", viTri: resolvedLoc })
+                    });
+                }
+            } else {
+                const prevEntry0 = Object.assign({}, prev.mucCuongDoAm[0]);
+                const baseLoc = String(prevEntry0.viTri || "Điểm đo");
+                const sameCount = accumulatedDb1.filter(r => r.viTri === baseLoc || String(r.viTri || "").startsWith(baseLoc + " (")).length;
+                if (sameCount > 0) prevEntry0.viTri = `${baseLoc} (${accumulatedDb1.length + 1})`;
+                if (accumulatedDb1.length < 12) {
+                    accumulatedDb1.push(prevEntry0);
+                }
+            }
+        }
+
+        if (accumulatedDb1.length > 0) {
+            payload.mucCuongDoAm1 = accumulatedDb1;
         } else {
             delete payload.mucCuongDoAm1;
+        }
+        if (accumulatedDb2.length > 0) {
+            payload.mucCuongDoAm2 = accumulatedDb2;
+        } else {
+            delete payload.mucCuongDoAm2;
         }
 
         // Xóa dữ liệu của các chức năng khác trong gói đồng bộ tức thời để chỉ đồng bộ đúng chức năng được chọn
@@ -7495,7 +7540,7 @@ async function checkAppVersion() {
             const mainCanvas = document.getElementById("oscilloscope");
             let dbImg = null;
             if (mainCanvas && mainCanvas.width > 0 && (typeof getDisplayMode === "function" && getDisplayMode() === "dbMeter")) {
-                try { dbImg = mainCanvas.toDataURL("image/png"); } catch (e) {}
+                dbImg = captureCompactCanvasBase64(mainCanvas);
             }
             const buildDbEntry = (histArr, chTag) => {
                 const vals = histArr.map(item => typeof item === "number" ? item : (item.db || item.val || 0)).filter(v => v > 0);
@@ -7534,9 +7579,75 @@ async function checkAppVersion() {
             payload.anhDbBase64 = dbImg;
         }
 
-        const serialized = JSON.stringify(payload);
-        localStorage.setItem(EXP_STORAGE_KEY, serialized);
-        window.name = "FOXLAB_DATA:" + serialized;
+        const savePayloadSafely = (objPayload) => {
+            let jsonStr = JSON.stringify(objPayload);
+            try {
+                localStorage.setItem(EXP_STORAGE_KEY, jsonStr);
+                return jsonStr;
+            } catch (err1) {
+                // Nếu vượt giới hạn dung lượng localStorage (~5MB), lược bỏ ảnh của các bản ghi lịch sử cũ trước
+                try {
+                    const slimPayload = Object.assign({}, objPayload);
+                    const stripRowImages = (arr) => Array.isArray(arr)
+                        ? arr.map(item => (item && typeof item === "object")
+                            ? Object.assign({}, item, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null })
+                            : item)
+                        : arr;
+                    const stripPairImages = (arr) => Array.isArray(arr)
+                        ? arr.map(pair => (pair && typeof pair === "object")
+                            ? {
+                                a: pair.a ? Object.assign({}, pair.a, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null }) : pair.a,
+                                b: pair.b ? Object.assign({}, pair.b, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null }) : pair.b
+                            }
+                            : pair)
+                        : arr;
+                    ["cacLanDo1", "doThiLienQuan1", "phoTanSo1", "mucCuongDoAm1"].forEach(k => {
+                        if (slimPayload[k]) slimPayload[k] = stripRowImages(slimPayload[k]);
+                    });
+                    ["cacLanDo2", "doThiLienQuan2", "tongHopSong2", "mucCuongDoAm2"].forEach(k => {
+                        if (slimPayload[k]) slimPayload[k] = stripPairImages(slimPayload[k]);
+                    });
+                    jsonStr = JSON.stringify(slimPayload);
+                    localStorage.setItem(EXP_STORAGE_KEY, jsonStr);
+                    return jsonStr;
+                } catch (err2) {
+                    // Mức dự phòng cuối: giữ toàn bộ số liệu đo hiện tại, chỉ bỏ ảnh base64 để không làm ngắt luồng mở báo cáo
+                    try {
+                        const minimalPayload = Object.assign({}, objPayload, {
+                            anhDoThiBase64: null,
+                            anhDoThiLienQuanBase64: null,
+                            anhPhoBase64: null,
+                            anhDbBase64: null
+                        });
+                        ["cacLanDo", "cacLanDo1", "doThiLienQuan", "doThiLienQuan1", "phoTanSo", "phoTanSo1", "mucCuongDoAm", "mucCuongDoAm1"].forEach(k => {
+                            if (Array.isArray(minimalPayload[k])) {
+                                minimalPayload[k] = minimalPayload[k].map(item => (item && typeof item === "object")
+                                    ? Object.assign({}, item, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null })
+                                    : item);
+                            }
+                        });
+                        ["cacLanDo2", "doThiLienQuan2", "tongHopSong2", "mucCuongDoAm2"].forEach(k => {
+                            if (Array.isArray(minimalPayload[k])) {
+                                minimalPayload[k] = minimalPayload[k].map(pair => (pair && typeof pair === "object")
+                                    ? {
+                                        a: pair.a ? Object.assign({}, pair.a, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null }) : pair.a,
+                                        b: pair.b ? Object.assign({}, pair.b, { imageBase64: null, overlayImageBase64: null, sumImageBase64: null }) : pair.b
+                                    }
+                                    : pair);
+                            }
+                        });
+                        jsonStr = JSON.stringify(minimalPayload);
+                        localStorage.setItem(EXP_STORAGE_KEY, jsonStr);
+                        return jsonStr;
+                    } catch (err3) {
+                        return jsonStr;
+                    }
+                }
+            }
+        };
+
+        const serialized = savePayloadSafely(payload);
+        try { window.name = "FOXLAB_DATA:" + serialized; } catch (e) {}
         try {
             const bc = new BroadcastChannel("foxlab_report_sync");
             bc.postMessage({ type: "SYNC_REPORT_DATA", payload });

@@ -1028,6 +1028,28 @@ canvas {
     animation: statusPulse 2s infinite ease-in-out;
 }
 
+.fox-live-freq-tag {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.fox-live-freq-tag:empty {
+    display: none;
+}
+
+#fox-chat-box.light-theme .fox-live-freq-tag {
+    background: rgba(2, 132, 199, 0.1);
+    border-color: rgba(2, 132, 199, 0.35);
+    color: #0284c7;
+}
+
 .fox-header-actions {
     display: flex;
     gap: 4px;
