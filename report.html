@@ -539,6 +539,33 @@
             position: relative;
         }
 
+        .graph-origin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-family: 'Times New Roman', serif;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 3px;
+            line-height: 1.3;
+            vertical-align: middle;
+            margin-left: 4px;
+            white-space: nowrap;
+        }
+
+        .graph-origin-real {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .graph-origin-sim {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
         .graph-card-header {
             display: flex;
             justify-content: space-between;
@@ -3254,7 +3281,24 @@
             }
         }
 
-        function drawBase64ToCanvas(canvasId, base64, fallbackFn) {
+        function renderGraphOriginBadge(hasRealImg, badgeId = "") {
+            const idAttr = badgeId ? ` id="${badgeId}"` : "";
+            if (hasRealImg) {
+                return `<span${idAttr} class="graph-origin-badge graph-origin-real" title="Dữ liệu hình ảnh đồ thị thu nhận trực tiếp từ nguồn âm thực tế">Đo thực tế từ nguồn âm</span>`;
+            }
+            return `<span${idAttr} class="graph-origin-badge graph-origin-sim" title="Đồ thị dựng mô phỏng từ thông số bảng đo">Mô phỏng từ bảng số liệu</span>`;
+        }
+
+        function downgradeGraphOriginBadge(badgeId) {
+            if (!badgeId) return;
+            const el = byId(badgeId);
+            if (!el) return;
+            el.className = "graph-origin-badge graph-origin-sim";
+            el.title = "Đồ thị dựng mô phỏng từ thông số bảng đo";
+            el.textContent = "Mô phỏng từ bảng số liệu";
+        }
+
+        function drawBase64ToCanvas(canvasId, base64, fallbackFn, badgeId = "") {
             const c = byId(canvasId);
             if (!c) return Promise.resolve();
             return new Promise((resolve) => {
@@ -3270,6 +3314,7 @@
                     resolve();
                 };
                 img.onerror = () => {
+                    downgradeGraphOriginBadge(badgeId);
                     if (typeof fallbackFn === "function") fallbackFn();
                     resolve();
                 };
@@ -3280,9 +3325,9 @@
         // -------------------------------------------------------------------------
         // PHẦN I: ĐO CHU KÌ VÀ TẦN SỐ (ĐỒ THỊ & BẢNG)
         // -------------------------------------------------------------------------
-        function drawOscRowCanvas(canvasId, row, idx) {
+        function drawOscRowCanvas(canvasId, row, idx, badgeId = "") {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedOscWave(canvasId, row, idx));
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedOscWave(canvasId, row, idx), badgeId);
             }
             drawGeneratedOscWave(canvasId, row, idx);
             return Promise.resolve();
@@ -3359,6 +3404,8 @@
 
             oscRows1.forEach((row, idx) => {
                 const canvasId = `canvasOsc1_${idx}`;
+                const badgeId = `badgeOsc1_${idx}`;
+                const hasReal = Boolean(row.imageBase64);
                 const N = Math.max(1, row.soChuKi || 1);
                 const dt = Number(row.deltaT_ms) || 0;
                 const T = dt > 0 ? dt / N : 0;
@@ -3369,7 +3416,7 @@
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${N})</span>
+ <span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${N}) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
@@ -3378,7 +3425,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawOscRowCanvas(canvasId, row, idx);
+                drawOscRowCanvas(canvasId, row, idx, badgeId);
             });
         }
 
@@ -3480,9 +3527,10 @@
                 if (hasDistinctImgs) {
                     const cIdA = `canvasOsc2A_${idx}`;
                     const cIdB = `canvasOsc2B_${idx}`;
+                    const badgeId = `badgeOsc2_${idx}`;
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (Kênh A &amp; Kênh B)</span>
+ <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (Kênh A &amp; Kênh B) ${renderGraphOriginBadge(true, badgeId)}</span>
  </div>
  <div class="dual-canvas-pair">
  <div class="dual-canvas-sub">
@@ -3505,13 +3553,15 @@
  </div>
  `;
                     grid.appendChild(card);
-                    drawOscRowCanvas(cIdA, pair.a, idx);
-                    drawOscRowCanvas(cIdB, pair.b, idx);
+                    drawOscRowCanvas(cIdA, pair.a, idx, badgeId);
+                    drawOscRowCanvas(cIdB, pair.b, idx, badgeId);
                 } else {
                     const canvasId = `canvasOsc2_${idx}`;
+                    const badgeId = `badgeOsc2_${idx}`;
+                    const hasReal = Boolean(sharedImg);
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B)</span>
+ <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_2Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="195"></canvas>
@@ -3521,7 +3571,7 @@
  `;
                     grid.appendChild(card);
                     if (sharedImg) {
-                        drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualOscWave(canvasId, pair, idx));
+                        drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualOscWave(canvasId, pair, idx), badgeId);
                     } else {
                         drawGeneratedDualOscWave(canvasId, pair, idx);
                     }
@@ -3532,9 +3582,9 @@
         // -------------------------------------------------------------------------
         // PHẦN II: KHẢO SÁT ĐỒ THỊ LIÊN QUAN u(t) - v(t) - a(t) (1 NGUỒN & 2 NGUỒN)
         // -------------------------------------------------------------------------
-        function drawKinRowCanvas(canvasId, row, idx) {
+        function drawKinRowCanvas(canvasId, row, idx, badgeId = "") {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedKinGraph(canvasId, row, idx));
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedKinGraph(canvasId, row, idx), badgeId);
             }
             drawGeneratedKinGraph(canvasId, row, idx);
             return Promise.resolve();
@@ -3636,6 +3686,8 @@
 
             kinRows1.forEach((row, idx) => {
                 const canvasId = `canvasKin1_${idx}`;
+                const badgeId = `badgeKin1_${idx}`;
+                const hasReal = Boolean(row.imageBase64);
                 const f = Number(row.f_Hz) || 0;
                 const A = Number(row.ampU) || 0;
                 const chSuffix = (dualSourceMode && row.kenh) ? ` – ${row.kenh}` : "";
@@ -3644,7 +3696,7 @@
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix}</span>
+ <span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_DoThiLienQuan_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="190"></canvas>
@@ -3653,7 +3705,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawKinRowCanvas(canvasId, row, idx);
+                drawKinRowCanvas(canvasId, row, idx, badgeId);
             });
         }
 
@@ -3814,12 +3866,13 @@
                     const phaseInfo = computeDualPhaseInfo(fA, fB, pair.a.phi0, pair.b.phi0);
                     const ovImg = pair.a.overlayImageBase64 || pair.b.overlayImageBase64 || null;
                     const canvasId = `canvasDualPhase_${idx}`;
+                    const badgeId = `badgeDualPhase_${idx}`;
 
                     const card = document.createElement("div");
                     card.className = "graph-card";
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1}</span>
+ <span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(ovImg), badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II1_GhepSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
@@ -3829,7 +3882,7 @@
  `;
                     phaseGrid.appendChild(card);
                     if (ovImg) {
-                        drawBase64ToCanvas(canvasId, ovImg, () => drawGeneratedDualOverlayGraph(canvasId, pair, idx));
+                        drawBase64ToCanvas(canvasId, ovImg, () => drawGeneratedDualOverlayGraph(canvasId, pair, idx), badgeId);
                     } else {
                         drawGeneratedDualOverlayGraph(canvasId, pair, idx);
                     }
@@ -3845,12 +3898,13 @@
                     const sumInfo = computeWaveSuperpositionInfo(pair);
                     const smImg = pair.a.sumImageBase64 || pair.b.sumImageBase64 || null;
                     const canvasId = `canvasDualSum_${idx}`;
+                    const badgeId = `badgeDualSum_${idx}`;
 
                     const card = document.createElement("div");
                     card.className = "graph-card";
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1}</span>
+ <span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(smImg), badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II2_TongSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
@@ -3860,7 +3914,7 @@
  `;
                     sumGrid.appendChild(card);
                     if (smImg) {
-                        drawBase64ToCanvas(canvasId, smImg, () => drawGeneratedDualSumGraph(canvasId, pair, idx));
+                        drawBase64ToCanvas(canvasId, smImg, () => drawGeneratedDualSumGraph(canvasId, pair, idx), badgeId);
                     } else {
                         drawGeneratedDualSumGraph(canvasId, pair, idx);
                     }
@@ -4245,9 +4299,9 @@
         // -------------------------------------------------------------------------
         // PHẦN III: PHÂN TÍCH FFT – PHỔ TẦN SỐ VÀ ÂM SẮC
         // -------------------------------------------------------------------------
-        function drawFftRowCanvas(canvasId, row, idx) {
+        function drawFftRowCanvas(canvasId, row, idx, badgeId = "") {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedFftChart(canvasId, row, idx));
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedFftChart(canvasId, row, idx), badgeId);
             }
             drawGeneratedFftChart(canvasId, row, idx);
             return Promise.resolve();
@@ -4305,11 +4359,13 @@
 
             fftRows1.forEach((row, idx) => {
                 const canvasId = `canvasFFT1_${idx}`;
+                const badgeId = `badgeFFT1_${idx}`;
+                const hasReal = Boolean(row.imageBase64);
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon}</span>
+ <span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan3_1Nguon_STT${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
@@ -4318,16 +4374,16 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawFftRowCanvas(canvasId, row, idx);
+                drawFftRowCanvas(canvasId, row, idx, badgeId);
             });
         }
 
         // -------------------------------------------------------------------------
         // PHẦN IV: ĐO MỨC CƯỜNG ĐỘ ÂM (dB)
         // -------------------------------------------------------------------------
-        function drawDbRowCanvas(canvasId, row, idx) {
+        function drawDbRowCanvas(canvasId, row, idx, badgeId = "") {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedDbChart(canvasId, row, idx));
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedDbChart(canvasId, row, idx), badgeId);
             }
             drawGeneratedDbChart(canvasId, row, idx);
             return Promise.resolve();
@@ -4388,11 +4444,13 @@
 
             dbRows1.forEach((row, idx) => {
                 const canvasId = `canvasDb1_${idx}`;
+                const badgeId = `badgeDb1_${idx}`;
+                const hasReal = Boolean(row.imageBase64);
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m)</span>
+ <span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_1Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="175"></canvas>
@@ -4401,7 +4459,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawDbRowCanvas(canvasId, row, idx);
+                drawDbRowCanvas(canvasId, row, idx, badgeId);
             });
         }
 
@@ -4472,12 +4530,13 @@
                 const rB = Number(pair.b.r) || 0;
                 const deltaR = Math.abs(rA - rB);
                 const sharedImg = pair.a.imageBase64 || pair.b.imageBase64 || null;
+                const badgeId = `badgeDb2_${idx}`;
 
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName}</span>
+ <span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName} ${renderGraphOriginBadge(Boolean(sharedImg), badgeId)}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_2Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="185"></canvas>
@@ -4488,7 +4547,7 @@
                 grid.appendChild(card);
 
                 if (sharedImg) {
-                    drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualDbChart(canvasId, pair, idx));
+                    drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualDbChart(canvasId, pair, idx), badgeId);
                 } else {
                     drawGeneratedDualDbChart(canvasId, pair, idx);
                 }

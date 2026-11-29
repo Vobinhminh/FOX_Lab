@@ -4122,45 +4122,44 @@ async function checkAppVersion() {
             box.innerHTML = `
                 <div class="dist-header-bar">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span style="font-size:16px;"></span>
                         <span style="font-weight:700; color:#0f172a; font-size:14px; text-transform:uppercase;">KẾT QUẢ TÍNH KHOẢNG CÁCH NGUỒN ÂM</span>
-                        <button type="button"class="btn-slate"onclick="openCalibModal(true)"style="padding:2px 8px; font-size:11px;"> Đổi mốc (r₀=${r0}m; L₀=${L0.toFixed(1)}dB)</button>
+                        <button type="button" class="btn-slate" onclick="openCalibModal(true)" style="padding:2px 8px; font-size:11px;">Đổi mốc (<i>r</i><sub>0</sub>=${r0} m; <i>L</i><sub>0</sub>=${L0.toFixed(1)} dB)</button>
                     </div>
                     <div class="dist-formula-badge">
                         <span>Công thức:</span>
-                        <span>$r = r_0 \\cdot 10^{\\frac{L_0 - L}{20}}$</span>
+                        <span><i>r</i> = <i>r</i><sub>0</sub> · 10<sup>(<i>L</i><sub>0</sub> − <i>L</i>)/20</sup></span>
                     </div>
                 </div>
 
                 <div class="dist-card-container">
                     <div class="dist-card dist-card-border-a">
                         <div class="dist-card-title">KHOẢNG CÁCH KÊNH A:</div>
-                        <div class="dist-card-value"style="color:#ef4444;">${rA.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
-                        <div class="dist-card-sub">$L_{A,tb} = ${avgDbA.toFixed(1)}\\text{ dB}$ (Mốc $r_0=${r0}\\text{ m}, L_0=${L0.toFixed(1)}\\text{ dB}$)</div>
+                        <div class="dist-card-value" style="color:#ef4444;">${rA.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
+                        <div class="dist-card-sub"><i>L</i><sub>A,tb</sub> = <b>${avgDbA.toFixed(1)} dB</b> (Mốc <i>r</i><sub>0</sub> = ${r0} m, <i>L</i><sub>0</sub> = ${L0.toFixed(1)} dB)</div>
                     </div>
 
                     <div class="dist-card dist-card-border-b">
                         <div class="dist-card-title">KHOẢNG CÁCH KÊNH B:</div>
-                        <div class="dist-card-value"style="color:#3b82f6;">${rB.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
-                        <div class="dist-card-sub">$L_{B,tb} = ${avgDbB.toFixed(1)}\\text{ dB}$ (Mốc $r_0=${r0}\\text{ m}, L_0=${L0.toFixed(1)}\\text{ dB}$)</div>
+                        <div class="dist-card-value" style="color:#3b82f6;">${rB.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
+                        <div class="dist-card-sub"><i>L</i><sub>B,tb</sub> = <b>${avgDbB.toFixed(1)} dB</b> (Mốc <i>r</i><sub>0</sub> = ${r0} m, <i>L</i><sub>0</sub> = ${L0.toFixed(1)} dB)</div>
                     </div>
 
                     <div class="dist-card dist-card-border-diff">
                         <div class="dist-card-title">KHOẢNG CÁCH GIỮA HAI KÊNH</div>
-                        <div class="dist-card-value"style="color:#10b981;">${deltaR.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
-                        <div class="dist-card-sub">$\\Delta r = |r_A - r_B|$</div>
+                        <div class="dist-card-value" style="color:#10b981;">${deltaR.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
+                        <div class="dist-card-sub">Δ<i>r</i> = |<i>r</i><sub>A</sub> − <i>r</i><sub>B</sub>|</div>
                     </div>
 
                     <div class="dist-card dist-card-border-ratio">
                         <div class="dist-card-title">TỶ SỐ KHOẢNG CÁCH HAI KÊNH</div>
-                        <div class="dist-card-value"style="color:#8b5cf6;">${ratio.toFixed(3)} <span style="font-size:14px; font-weight:bold;">lần</span></div>
-                        <div class="dist-card-sub">$10^{\\frac{L_A - L_B}{20}}$</div>
+                        <div class="dist-card-value" style="color:#8b5cf6;">${ratio.toFixed(3)} <span style="font-size:14px; font-weight:bold;">lần</span></div>
+                        <div class="dist-card-sub">10<sup>(<i>L</i><sub>A</sub> − <i>L</i><sub>B</sub>)/20</sup></div>
                     </div>
                 </div>
             `;
         } else {
             if (dbHistoryA.length === 0) {
-                box.innerHTML = `<div style="color:#dc2626; font-weight:bold; padding:8px;"> Chưa có dữ liệu đo cường độ âm! Vui lòng thực hiện đo trước.</div>`;
+                box.innerHTML = `<div style="color:#dc2626; font-weight:bold; padding:8px;">Chưa có dữ liệu đo cường độ âm! Vui lòng thực hiện đo trước.</div>`;
                 return;
             }
             let avgDb = dbHistoryA.reduce((sum, item) => sum + item.db, 0) / dbHistoryA.length;
@@ -4169,28 +4168,23 @@ async function checkAppVersion() {
             box.innerHTML = `
                 <div class="dist-header-bar">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span style="font-size:16px;"></span>
                         <span style="font-weight:700; color:#0f172a; font-size:14px; text-transform:uppercase;">KẾT QUẢ TÍNH KHOẢNG CÁCH NGUỒN ÂM TỚI MICRO</span>
-                        <button type="button"class="btn-slate"onclick="openCalibModal(true)"style="padding:2px 8px; font-size:11px;"> Đổi mốc (r₀=${r0}m; L₀=${L0.toFixed(1)}dB)</button>
+                        <button type="button" class="btn-slate" onclick="openCalibModal(true)" style="padding:2px 8px; font-size:11px;">Đổi mốc (<i>r</i><sub>0</sub>=${r0} m; <i>L</i><sub>0</sub>=${L0.toFixed(1)} dB)</button>
                     </div>
                     <div class="dist-formula-badge">
                         <span>Công thức:</span>
-                        <span>$r = r_0 \\cdot 10^{\\frac{L_0 - L}{20}}$</span>
+                        <span><i>r</i> = <i>r</i><sub>0</sub> · 10<sup>(<i>L</i><sub>0</sub> − <i>L</i>)/20</sup></span>
                     </div>
                 </div>
 
                 <div class="dist-card-container">
                     <div class="dist-card dist-card-border-a">
                         <div class="dist-card-title">KHOẢNG CÁCH ĐO ĐƯỢC</div>
-                        <div class="dist-card-value"style="color:#ef4444;">${dist.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
-                        <div class="dist-card-sub">Theo mốc chuẩn tại chỗ: $L_0 = ${L0.toFixed(1)}\\text{ dB}$ tại $r_0 = ${r0}\\text{ m}$ ($L_{tb} = ${avgDb.toFixed(1)}\\text{ dB}$)</div>
+                        <div class="dist-card-value" style="color:#ef4444;">${dist.toFixed(2)} <span style="font-size:14px; font-weight:bold;">m</span></div>
+                        <div class="dist-card-sub">Theo mốc chuẩn tại chỗ: <i>L</i><sub>0</sub> = <b>${L0.toFixed(1)} dB</b> tại <i>r</i><sub>0</sub> = <b>${r0} m</b> (<i>L</i><sub>tb</sub> = <b>${avgDb.toFixed(1)} dB</b>)</div>
                     </div>
                 </div>
             `;
-        }
-
-        if (window.MathJax && MathJax.typesetPromise) {
-            MathJax.typesetPromise([box]).catch(err => console.log('MathJax error:', err));
         }
     }
 

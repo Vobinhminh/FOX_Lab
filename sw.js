@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-cache-v6.5.31';
+const CACHE_NAME = 'app-cache-v6.5.32';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,9 +8,8 @@ const CORE_ASSETS = [
 ];
 const OPTIONAL_ASSETS = [
   './manifest.json',
-  './icon-192.png',
   './icon-512.png',
-  './graph-snapshot.js'
+  './version.json'
 ];
 
 self.addEventListener('install', (event) => {
