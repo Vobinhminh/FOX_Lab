@@ -876,7 +876,8 @@ async function checkAppVersion() {
             const winB = getVisibleChannelWindow('B');
             if (winA && winB) updateTwoSourceGraphAnalysisDisplay(winA, winB);
         } else if (isManualAnalysisMode) {
-            updateManualAnalysisDisplay();
+            const winInfo = getVisibleChannelAWindow();
+            if (winInfo) updateTwoPointResultDisplay(winInfo);
         }
     }
     window.revealManualResultHud = revealManualResultHud;
@@ -1197,22 +1198,16 @@ async function checkAppVersion() {
         if (!fHz || fHz <= 0) fHz = 440;
         const omega = 2 * Math.PI * fHz;
 
-        // Giữ nguyên dạng sóng thực tế cho u(t), đồng thời lọc sạch họa âm/nhiễu cho đạo hàm v(t), a(t)
+        // Tính u(t), v(t), a(t) trực tiếp trên đúng dạng sóng thực tế
         const uArr = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate);
-        const uForDeriv = zeroPhaseLowPassForDerivatives(rawSlice, fHz, sampleRate);
 
-        // Tính đạo hàm bậc 1: v(t) = du/dt và đạo hàm bậc 2: a(t) = d²u/dt² bằng sai phân bậc 4
+        // Tính đạo hàm bậc 1: v(t) = du/dt và đạo hàm bậc 2: a(t) = d²u/dt² trực tiếp từ sóng thực u(t)
         const dt = 1.0 / sampleRate;
-        const vArr = computeCentralDerivative4th(uForDeriv, dt);
-        const aArr = computeCentralDerivative4th(vArr, dt);
-
-        // Tính biên độ cực đại trong vùng lõi (bỏ 3% mép biên để tránh bất kỳ sai số biên nào)
-        const margin = Math.min(Math.floor(N * 0.03), Math.max(2, Math.floor(sampleRate / (4 * fHz))));
-        const iStart = Math.min(margin, Math.floor(N / 4));
-        const iEnd = Math.max(N - margin, Math.ceil((3 * N) / 4));
+        const vArr = computeCentralDerivative4th(uArr, dt);
+        const aArr = zeroPhaseSmoothSignal(computeCentralDerivative4th(vArr, dt), fHz, sampleRate);
 
         let maxU = 0, maxV = 0, maxA = 0;
-        for (let i = iStart; i < iEnd; i++) {
+        for (let i = 0; i < N; i++) {
             if (Math.abs(uArr[i]) > maxU) maxU = Math.abs(uArr[i]);
             if (Math.abs(vArr[i]) > maxV) maxV = Math.abs(vArr[i]);
             if (Math.abs(aArr[i]) > maxA) maxA = Math.abs(aArr[i]);
@@ -1237,9 +1232,8 @@ async function checkAppVersion() {
                 if (!fHzB || fHzB <= 0) fHzB = fHz;
                 const omegaB = 2 * Math.PI * fHzB;
                 const uArrB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate);
-                const uForDerivB = zeroPhaseLowPassForDerivatives(rawB, fHzB, sampleRate);
-                const vArrB = computeCentralDerivative4th(uForDerivB, dt);
-                const aArrB = computeCentralDerivative4th(vArrB, dt);
+                const vArrB = computeCentralDerivative4th(uArrB, dt);
+                const aArrB = zeroPhaseSmoothSignal(computeCentralDerivative4th(vArrB, dt), fHzB, sampleRate);
                 const marginB = Math.min(Math.floor(Nb * 0.03), Math.max(2, Math.floor(sampleRate / (4 * fHzB))));
                 const iStartB = Math.min(marginB, Math.floor(Nb / 4));
                 const iEndB = Math.max(Nb - marginB, Math.ceil((3 * Nb) / 4));
