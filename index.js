@@ -1077,6 +1077,55 @@ async function checkAppVersion() {
         return clean;
     }
 
+    // Bộ lọc thông thấp pha không (3 lượt xuôi-ngược với phản xạ biên) chuyên dùng trước khi lấy đạo hàm v(t), a(t)
+    // Loại bỏ họa âm bậc cao & nhiễu siêu cao tần gây méo/răng cưa ở đồ thị gia tốc a(t) = u''(t) mà không làm lệch pha
+    function zeroPhaseLowPassForDerivatives(rawArr, fHz, fs) {
+        const N = rawArr.length;
+        const out = new Float32Array(N);
+        if (N < 12 || !(fs > 0)) {
+            for (let i = 0; i < N; i++) out[i] = rawArr[i] || 0;
+            return out;
+        }
+        const fc = Math.max(20, Math.min(fs * 0.4, (fHz > 0 ? fHz : 440) * 1.25));
+        const dt = 1.0 / fs;
+        const rc = 1.0 / (2.0 * Math.PI * fc);
+        const alpha = dt / (rc + dt);
+
+        const padLen = Math.min(N - 1, Math.max(16, Math.round(1.5 * fs / Math.max(20, fHz > 0 ? fHz : 440))));
+        const M = N + 2 * padLen;
+        const buf = new Float32Array(M);
+
+        for (let i = 0; i < padLen; i++) {
+            const k = padLen - i;
+            buf[i] = 2.0 * rawArr[0] - rawArr[k];
+        }
+        for (let i = 0; i < N; i++) {
+            buf[padLen + i] = rawArr[i];
+        }
+        for (let i = 0; i < padLen; i++) {
+            const k = N - 2 - i;
+            buf[padLen + N + i] = 2.0 * rawArr[N - 1] - rawArr[Math.max(0, k)];
+        }
+
+        for (let pass = 0; pass < 3; pass++) {
+            let prev = buf[0];
+            for (let i = 1; i < M; i++) {
+                prev = prev + alpha * (buf[i] - prev);
+                buf[i] = prev;
+            }
+            let next = buf[M - 1];
+            for (let i = M - 2; i >= 0; i--) {
+                next = next + alpha * (buf[i] - next);
+                buf[i] = next;
+            }
+        }
+
+        for (let i = 0; i < N; i++) {
+            out[i] = buf[padLen + i];
+        }
+        return out;
+    }
+
     // Tính đạo hàm bậc 1 bằng sai phân trung tâm bậc 4, triệt tiêu xung nhọn tại 2 biên
     function computeCentralDerivative4th(arr, dt) {
         const N = arr.length;
@@ -1144,12 +1193,13 @@ async function checkAppVersion() {
         if (!fHz || fHz <= 0) fHz = 440;
         const omega = 2 * Math.PI * fHz;
 
-        // Lọc thông thấp pha không để loại bỏ nhiễu cao tần & họa âm bậc cao trước khi lấy đạo hàm
+        // Giữ nguyên dạng sóng thực tế cho u(t), đồng thời lọc sạch họa âm/nhiễu cho đạo hàm v(t), a(t)
         const uArr = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate);
+        const uForDeriv = zeroPhaseLowPassForDerivatives(rawSlice, fHz, sampleRate);
 
         // Tính đạo hàm bậc 1: v(t) = du/dt và đạo hàm bậc 2: a(t) = d²u/dt² bằng sai phân bậc 4
         const dt = 1.0 / sampleRate;
-        const vArr = computeCentralDerivative4th(uArr, dt);
+        const vArr = computeCentralDerivative4th(uForDeriv, dt);
         const aArr = computeCentralDerivative4th(vArr, dt);
 
         // Tính biên độ cực đại trong vùng lõi (bỏ 3% mép biên để tránh bất kỳ sai số biên nào)
@@ -1183,7 +1233,8 @@ async function checkAppVersion() {
                 if (!fHzB || fHzB <= 0) fHzB = fHz;
                 const omegaB = 2 * Math.PI * fHzB;
                 const uArrB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate);
-                const vArrB = computeCentralDerivative4th(uArrB, dt);
+                const uForDerivB = zeroPhaseLowPassForDerivatives(rawB, fHzB, sampleRate);
+                const vArrB = computeCentralDerivative4th(uForDerivB, dt);
                 const aArrB = computeCentralDerivative4th(vArrB, dt);
                 const marginB = Math.min(Math.floor(Nb * 0.03), Math.max(2, Math.floor(sampleRate / (4 * fHzB))));
                 const iStartB = Math.min(marginB, Math.floor(Nb / 4));
@@ -1917,12 +1968,14 @@ async function checkAppVersion() {
         }
 
         const autoFreq = computeFrozenAutoFrequency();
+        const dispT_ms = Number(res.T_ms.toFixed(2));
+        const dispF_Hz = dispT_ms > 0 ? (1000.0 / dispT_ms) : res.f_Hz;
         const autoT_ms = autoFreq > 0 ? (1000.0 / autoFreq) : 0;
-        const relErrorPct = (autoFreq > 0) ? (Math.abs(res.f_Hz - autoFreq) / autoFreq) * 100.0 : null;
+        const relErrorPct = (autoFreq > 0) ? (Math.abs(dispF_Hz - autoFreq) / autoFreq) * 100.0 : null;
 
         let summaryHtml = `Đo 2 điểm: <span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
-            `<span class="info-badge">T = ${res.T_ms.toFixed(2)} ms</span> | ` +
-            `<span class="info-badge">f = ${res.f_Hz.toFixed(1)} Hz</span> | ` +
+            `<span class="info-badge">T = ${dispT_ms.toFixed(2)} ms</span> | ` +
+            `<span class="info-badge">f = ${dispF_Hz.toFixed(1)} Hz</span> | ` +
             `<span class="info-badge">Δφ = ${res.deltaPhiDeg.toFixed(1)}°</span>`;
         if (autoFreq > 0) {
             summaryHtml += ` &nbsp;⇔&nbsp; Tự động: <span class="channel-tag-a">f<sub>auto</sub> = ${autoFreq.toFixed(1)} Hz</span> (Sai lệch: <b>${relErrorPct.toFixed(2)}%</b>)`;
@@ -1939,8 +1992,8 @@ async function checkAppVersion() {
                 <div class="ma-grid">
                     <div>• Khoảng thời gian Δt: <span class="ma-val-manual">${res.dt_ms.toFixed(2)} ms</span></div>
                     <div>• Độ lệch pha Δφ: <span class="ma-val-manual">${res.deltaPhiRad.toFixed(2)} rad (${res.deltaPhiDeg.toFixed(1)}°)</span></div>
-                    <div>• Chu kỳ đo 2 điểm (T): <span class="ma-val-manual">${res.T_ms.toFixed(2)} ms</span></div>
-                    <div>• Tần số đo 2 điểm (f): <span class="ma-val-manual">${res.f_Hz.toFixed(2)} Hz</span></div>
+                    <div>• Chu kỳ đo 2 điểm (T): <span class="ma-val-manual">${dispT_ms.toFixed(2)} ms</span></div>
+                    <div>• Tần số đo 2 điểm (f): <span class="ma-val-manual">${dispF_Hz.toFixed(2)} Hz</span></div>
                     <div>• Tần số tự động (f<sub>auto</sub>): <span class="ma-val-auto">${autoFreq > 0 ? autoFreq.toFixed(2) + 'Hz' : '--'}</span></div>
                 </div>
                 <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.18); font-size:11.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -2065,10 +2118,10 @@ async function checkAppVersion() {
 
         const hasAllFourPoints = (countA >= 2 && countB >= 2 && resA && resB);
 
-        const dispFA = resA ? resA.f_Hz : autoFA;
-        const dispFB = resB ? resB.f_Hz : autoFB;
-        const dispTA_ms = resA ? resA.T_ms : autoTA_ms;
-        const dispTB_ms = resB ? resB.T_ms : autoTB_ms;
+        const dispTA_ms = resA ? Number(resA.T_ms.toFixed(2)) : autoTA_ms;
+        const dispTB_ms = resB ? Number(resB.T_ms.toFixed(2)) : autoTB_ms;
+        const dispFA = resA ? (dispTA_ms > 0 ? 1000.0 / dispTA_ms : resA.f_Hz) : autoFA;
+        const dispFB = resB ? (dispTB_ms > 0 ? 1000.0 / dispTB_ms : resB.f_Hz) : autoFB;
 
         drawFrame();
 
@@ -6814,7 +6867,7 @@ async function checkAppVersion() {
   "use strict";
 
   const DEFAULT_CONFIG = {
-    buttonText: "Xuất ảnh đồ thị",
+    buttonText: "📷",
     filePrefix: "DoThi_DoAm",
     addTimestampWatermark: true, // Ghi nhỏ ngày giờ chụp ở góc dưới phải ảnh xuất
     minWidth: 140,               // Bỏ qua các canvas icon nhỏ
@@ -6843,9 +6896,9 @@ async function checkAppVersion() {
         color: #f8fafc;
         border: 1px solid rgba(148, 163, 184, 0.45);
         border-radius: 6px;
-        padding: 5px 10px;
+        padding: 4px 8px;
         font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        font-size: 12px;
+        font-size: 15px;
         font-weight: 600;
         cursor: pointer;
         backdrop-filter: blur(4px);
@@ -7066,6 +7119,7 @@ async function checkAppVersion() {
     btn.type = "button";
     btn.className = "gs-snap-btn no-print";
     btn.textContent = config.buttonText;
+    btn.setAttribute("aria-label", "Xuất ảnh đồ thị");
     btn.title = "Chụp và tải xuống chỉ riêng vùng đồ thị này dưới dạng ảnh PNG";
     btn.addEventListener("click", (e) => {
       e.preventDefault();
