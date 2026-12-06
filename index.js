@@ -1149,7 +1149,7 @@ async function checkAppVersion() {
 
         // Lọc thông thấp pha không để loại bỏ nhiễu cao tần & họa âm bậc cao trước khi lấy đạo hàm
         const uArr = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate);
-        const derivRadius = Math.max(3, Math.min(12, Math.round(sampleRate / (Math.max(50, fHz) * 18))));
+        const derivRadius = Math.max(4, Math.min(24, Math.round(sampleRate / (Math.max(50, fHz) * 9))));
         const uForDeriv = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate, derivRadius, 3);
 
         // Tính đạo hàm bậc 1: v(t) = du/dt và đạo hàm bậc 2: a(t) = d²u/dt² bằng sai phân bậc 4
@@ -1188,7 +1188,7 @@ async function checkAppVersion() {
                 if (!fHzB || fHzB <= 0) fHzB = fHz;
                 const omegaB = 2 * Math.PI * fHzB;
                 const uArrB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate);
-                const derivRadiusB = Math.max(3, Math.min(12, Math.round(sampleRate / (Math.max(50, fHzB) * 18))));
+                const derivRadiusB = Math.max(4, Math.min(24, Math.round(sampleRate / (Math.max(50, fHzB) * 9))));
                 const uForDerivB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate, derivRadiusB, 3);
                 const vArrB = computeCentralDerivative4th(uForDerivB, dt);
                 const aArrB = computeCentralDerivative4th(vArrB, dt);
@@ -1840,13 +1840,15 @@ async function checkAppVersion() {
 
         if (totalDeltaPhi <= 1e-4) return null;
 
-        const T_seconds = (2 * Math.PI * dtSeconds) / totalDeltaPhi;
+        const nCycles = totalDeltaPhi / (2 * Math.PI);
+        const T_seconds = dtSeconds / nCycles;
         const f_Hz = 1.0 / T_seconds;
         const T_ms = T_seconds * 1000.0;
         const dt_ms = dtSeconds * 1000.0;
-        const k = Math.floor(totalDeltaPhi / (2 * Math.PI));
+        const k = Math.floor(nCycles);
 
         return {
+            nCycles,
             T_ms,
             f_Hz,
             dt_ms,
@@ -1941,7 +1943,9 @@ async function checkAppVersion() {
         const autoT_ms = autoFreq > 0 ? (1000.0 / autoFreq) : 0;
         const relErrorPct = (autoFreq > 0) ? (Math.abs(res.f_Hz - autoFreq) / autoFreq) * 100.0 : null;
 
-        let summaryHtml = `Đo 2 điểm: <span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
+        const nCyclesVal = (res.nCycles && res.nCycles > 0) ? res.nCycles : (res.dt_ms / res.T_ms);
+        let summaryHtml = `Đo 2 điểm: <span class="info-badge">n = ${nCyclesVal.toFixed(2)} chu kỳ</span> | ` +
+            `<span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
             `<span class="info-badge">T = ${res.T_ms.toFixed(2)} ms</span> | ` +
             `<span class="info-badge">f = ${res.f_Hz.toFixed(1)} Hz</span> | ` +
             `<span class="info-badge">Δφ = ${res.deltaPhiDeg.toFixed(1)}°</span>`;
@@ -1958,14 +1962,15 @@ async function checkAppVersion() {
             if (hudTitle) hudTitle.textContent = "KẾT QUẢ PHÂN TÍCH 2 ĐIỂM & ĐỐI CHIẾU TỰ ĐỘNG";
             hudBody.innerHTML = `
                 <div class="ma-grid">
+                    <div>• Số chu kỳ (n = Δφ/2π): <span class="ma-val-manual">${nCyclesVal.toFixed(2)}</span></div>
                     <div>• Khoảng thời gian Δt: <span class="ma-val-manual">${res.dt_ms.toFixed(2)} ms</span></div>
                     <div>• Độ lệch pha Δφ: <span class="ma-val-manual">${res.deltaPhiRad.toFixed(2)} rad (${res.deltaPhiDeg.toFixed(1)}°)</span></div>
-                    <div>• Chu kỳ đo 2 điểm (T): <span class="ma-val-manual">${res.T_ms.toFixed(2)} ms</span></div>
-                    <div>• Tần số đo 2 điểm (f): <span class="ma-val-manual">${res.f_Hz.toFixed(2)} Hz</span></div>
-                    <div>• Tần số tự động (f<sub>auto</sub>): <span class="ma-val-auto">${autoFreq > 0 ? autoFreq.toFixed(2) + 'Hz' : '--'}</span></div>
+                    <div>• Chu kỳ đo 2 điểm (T = Δt/n): <span class="ma-val-manual">${res.T_ms.toFixed(2)} ms</span></div>
+                    <div>• Tần số đo 2 điểm (f = 1/T): <span class="ma-val-manual">${res.f_Hz.toFixed(2)} Hz</span></div>
+                    <div>• Tần số tự động (f<sub>auto</sub>): <span class="ma-val-auto">${autoFreq > 0 ? autoFreq.toFixed(2) + ' Hz' : '--'}</span></div>
                 </div>
                 <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.18); font-size:11.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                    <span>Công thức: <i>T = 2π·Δt / Δφ</i> &nbsp;|&nbsp; <i>f = 1 / T</i></span>
+                    <span>Công thức: <i>n = Δφ / 2π</i> &nbsp;|&nbsp; <i>T = Δt / n</i> &nbsp;|&nbsp; <i>f = 1 / T</i></span>
                     <span>Sai số tương đối δ: <span class="ma-val-err">${relErrorPct !== null ? relErrorPct.toFixed(2) + '%' : 'Chưa xác định'}</span></span>
                     ${!(isContinuousMode || (modeSelect && modeSelect.value === 'continuous')) ? `<button type="button" onclick="syncFeatureToReport('osc')" style="background:#059669; color:#ffffff; border:none; border-radius:4px; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;" title="Đồng bộ kết quả phân tích đồ thị này sang Phần I báo cáo"> Đồng bộ báo cáo</button>` : ''}
                 </div>
@@ -2121,10 +2126,10 @@ async function checkAppVersion() {
                 if (hudTitle) hudTitle.textContent = "KẾT QUẢ PHÂN TÍCH ĐIỂM 2 NGUỒN (XÁC ĐỊNH T, f)";
                 hudBody.innerHTML = `
                     <div class="ma-grid">
-                        <div>• Đồ thị 1 (P<sub>A1</sub>, P<sub>A2</sub>): Δt<sub>A</sub> = <span class="ma-val-manual">${resA ? resA.dt_ms.toFixed(2) + 'ms' : '--'}</span></div>
-                        <div>• Chu kỳ Đồ thị 1 (T<sub>A</sub>): <span class="ma-val-manual">${dispTA_ms > 0 ? dispTA_ms.toFixed(2) + 'ms' : '--'}</span> <span style="color:#94a3b8;">(f<sub>A</sub> = ${dispFA > 0 ? dispFA.toFixed(1) + 'Hz' : '--'})</span></div>
-                        <div>• Đồ thị 2 (P<sub>B1</sub>, P<sub>B2</sub>): Δt<sub>B</sub> = <span class="ma-val-auto">${resB ? resB.dt_ms.toFixed(2) + 'ms' : '--'}</span></div>
-                        <div>• Chu kỳ Đồ thị 2 (T<sub>B</sub>): <span class="ma-val-auto">${dispTB_ms > 0 ? dispTB_ms.toFixed(2) + 'ms' : '--'}</span> <span style="color:#94a3b8;">(f<sub>B</sub> = ${dispFB > 0 ? dispFB.toFixed(1) + 'Hz' : '--'})</span></div>
+                        <div>• Đồ thị 1 (P<sub>A1</sub>, P<sub>A2</sub>): n<sub>A</sub> = <span class="ma-val-manual">${resA ? (resA.nCycles || (resA.dt_ms / resA.T_ms)).toFixed(2) : '--'}</span> | Δt<sub>A</sub> = <span class="ma-val-manual">${resA ? resA.dt_ms.toFixed(2) + ' ms' : '--'}</span></div>
+                        <div>• Chu kỳ Đồ thị 1 (T<sub>A</sub> = Δt<sub>A</sub>/n<sub>A</sub>): <span class="ma-val-manual">${dispTA_ms > 0 ? dispTA_ms.toFixed(2) + ' ms' : '--'}</span> <span style="color:#94a3b8;">(f<sub>A</sub> = 1/T<sub>A</sub> = ${dispFA > 0 ? dispFA.toFixed(1) + ' Hz' : '--'})</span></div>
+                        <div>• Đồ thị 2 (P<sub>B1</sub>, P<sub>B2</sub>): n<sub>B</sub> = <span class="ma-val-auto">${resB ? (resB.nCycles || (resB.dt_ms / resB.T_ms)).toFixed(2) : '--'}</span> | Δt<sub>B</sub> = <span class="ma-val-auto">${resB ? resB.dt_ms.toFixed(2) + ' ms' : '--'}</span></div>
+                        <div>• Chu kỳ Đồ thị 2 (T<sub>B</sub> = Δt<sub>B</sub>/n<sub>B</sub>): <span class="ma-val-auto">${dispTB_ms > 0 ? dispTB_ms.toFixed(2) + ' ms' : '--'}</span> <span style="color:#94a3b8;">(f<sub>B</sub> = 1/T<sub>B</sub> = ${dispFB > 0 ? dispFB.toFixed(1) + ' Hz' : '--'})</span></div>
                     </div>
                     <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.18); font-size:11.5px; display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:6px;">
                         <button type="button" onclick="startTwoSourceGraphAnalysis(true)" style="background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:2px 8px; font-size:11px; cursor:pointer;">Đặt lại 4 mốc</button>
@@ -6835,7 +6840,7 @@ async function checkAppVersion() {
   "use strict";
 
   const DEFAULT_CONFIG = {
-    buttonText: "📷 Xuất ảnh đồ thị",
+    buttonText: "📷",
     filePrefix: "DoThi_DoAm",
     addTimestampWatermark: true, // Ghi nhỏ ngày giờ chụp ở góc dưới phải ảnh xuất
     minWidth: 140,               // Bỏ qua các canvas icon nhỏ
@@ -7414,7 +7419,8 @@ async function checkAppVersion() {
                 const winInfo = getVisibleChannelAWindow();
                 const res = winInfo ? calculateFromGraphClicks(manualPoints[0], manualPoints[1], winInfo) : null;
                 if (res && res.dt_ms > 0 && res.T_ms > 0) {
-                    const N = Math.max(1, Math.round(res.dt_ms / res.T_ms));
+                    const rawN = (res.nCycles && res.nCycles > 0) ? res.nCycles : (res.dt_ms / res.T_ms);
+                    const N = Math.max(0.01, Number(rawN.toFixed(2)));
                     entry = { kenh: "", soChuKi: N, deltaT_ms: Number(res.dt_ms.toFixed(2)), imageBase64: snapImg };
                 }
             }
@@ -7452,7 +7458,8 @@ async function checkAppVersion() {
                     const winA = getVisibleChannelWindow("A");
                     const resA = winA ? calculateFromGraphClicks(twoSourcePoints.A[0], twoSourcePoints.A[1], winA, "A") : null;
                     if (resA && resA.dt_ms > 0 && resA.T_ms > 0) {
-                        const nA = Math.max(1, Math.round(resA.dt_ms / resA.T_ms));
+                        const rawNA = (resA.nCycles && resA.nCycles > 0) ? resA.nCycles : (resA.dt_ms / resA.T_ms);
+                        const nA = Math.max(0.01, Number(rawNA.toFixed(2)));
                         entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), imageBase64: snapImg };
                     }
                 }
@@ -7461,7 +7468,8 @@ async function checkAppVersion() {
                     const winB = getVisibleChannelWindow("B");
                     const resB = winB ? calculateFromGraphClicks(twoSourcePoints.B[0], twoSourcePoints.B[1], winB, "B") : null;
                     if (resB && resB.dt_ms > 0 && resB.T_ms > 0) {
-                        const nB = Math.max(1, Math.round(resB.dt_ms / resB.T_ms));
+                        const rawNB = (resB.nCycles && resB.nCycles > 0) ? resB.nCycles : (resB.dt_ms / resB.T_ms);
+                        const nB = Math.max(0.01, Number(rawNB.toFixed(2)));
                         entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), imageBase64: snapImg };
                     }
                 }
