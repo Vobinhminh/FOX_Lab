@@ -1086,8 +1086,6 @@
                 <div class="part-actions no-print">
                     <button type="button" class="inline-btn inline-btn-pdf"
                         onclick="exportSinglePartToPDF('part1', 'Phan1_DoChuKiTanSo')">PDF phần này</button>
-                    <button type="button" class="inline-btn inline-btn-img"
-                        onclick="exportPartAsImage('part1', 'Phan1_DoChuKiTanSo')">Xuất ảnh phần này</button>
                     <button type="button" class="inline-btn inline-btn-csv"
                         onclick="exportSinglePartCSV('part1')">CSV</button>
                 </div>
@@ -1217,9 +1215,6 @@
                     <button type="button" class="inline-btn inline-btn-pdf"
                         onclick="exportSinglePartToPDF('part2', dualSourceMode ? 'Phan2_KhaoSat2NguonAm' : 'Phan2_DoThiLienQuan')">PDF
                         phần này</button>
-                    <button type="button" class="inline-btn inline-btn-img"
-                        onclick="exportPartAsImage('part2', dualSourceMode ? 'Phan2_KhaoSat2NguonAm' : 'Phan2_DoThiLienQuan')">Xuất
-                        ảnh phần này</button>
                     <button type="button" class="inline-btn inline-btn-csv"
                         onclick="exportSinglePartCSV('part2')">CSV</button>
                 </div>
@@ -1350,8 +1345,6 @@
                 <div class="part-actions no-print">
                     <button type="button" class="inline-btn inline-btn-pdf"
                         onclick="exportSinglePartToPDF('part3', 'Phan3_PhanTichFFT')">PDF phần này</button>
-                    <button type="button" class="inline-btn inline-btn-img"
-                        onclick="exportPartAsImage('part3', 'Phan3_PhanTichFFT')">Xuất ảnh phần này</button>
                     <button type="button" class="inline-btn inline-btn-csv"
                         onclick="exportSinglePartCSV('part3')">CSV</button>
                 </div>
@@ -1399,8 +1392,6 @@
                 <div class="part-actions no-print">
                     <button type="button" class="inline-btn inline-btn-pdf"
                         onclick="exportSinglePartToPDF('part4', 'Phan4_MucCuongDoAm')">PDF phần này</button>
-                    <button type="button" class="inline-btn inline-btn-img"
-                        onclick="exportPartAsImage('part4', 'Phan4_MucCuongDoAm')">Xuất ảnh phần này</button>
                     <button type="button" class="inline-btn inline-btn-csv"
                         onclick="exportSinglePartCSV('part4')">CSV</button>
                 </div>
@@ -3440,7 +3431,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${N}) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3559,14 +3549,12 @@
  <div class="dual-canvas-sub">
  <div class="dual-canvas-sub-label">
  <span style="color:#b91c1c;">Nguồn 1 (Kênh A)</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${cIdA}', 'Phan1_2Nguon_Lan${idx + 1}_KenhA')">Tải</button>
  </div>
  <canvas id="${cIdA}" width="360" height="165"></canvas>
  </div>
  <div class="dual-canvas-sub">
  <div class="dual-canvas-sub-label">
  <span style="color:#1d4ed8;">Nguồn 2 (Kênh B)</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${cIdB}', 'Phan1_2Nguon_Lan${idx + 1}_KenhB')">Tải</button>
  </div>
  <canvas id="${cIdB}" width="360" height="165"></canvas>
  </div>
@@ -3585,7 +3573,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_2Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="195"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3720,7 +3707,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_DoThiLienQuan_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3896,7 +3882,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(ovImg), badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II1_GhepSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3928,7 +3913,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(smImg), badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II2_TongSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4389,7 +4373,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan3_1Nguon_STT${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4474,7 +4457,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_1Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="175"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4560,7 +4542,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName} ${renderGraphOriginBadge(Boolean(sharedImg), badgeId)}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_2Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4577,27 +4558,6 @@
             });
         }
 
-        function exportSingleCanvas(canvasId, tag) {
-            const canvas = byId(canvasId);
-            if (!canvas) return;
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, "0");
-            const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-            const fileName = sanitizeFileName(`Fox-lab_${tag}_${stamp}`) + ".png";
-
-            canvas.toBlob((blob) => {
-                if (!blob) return;
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast(`Đã xuất ảnh đồ thị: ${fileName}`);
-            }, "image/png");
-        }
 
         function calcStats(arr) {
             if (!arr.length) return null;
@@ -5159,101 +5119,6 @@
             });
         }
 
-        function exportPartAsImage(partId, fileTag) {
-            const section = byId(partId);
-            if (!section) return;
-
-            if (typeof html2canvas === "undefined") {
-                exportSinglePartToPDF(partId, fileTag);
-                return;
-            }
-
-            const safeFile = sanitizeFileName(`Fox-lab_${fileTag}`) + ".png";
-            showToast(`Đang chụp ảnh ${safeFile}...`);
-
-            const groupName = byId("groupName")?.textContent.trim() || "Nhóm 01";
-            const className = byId("className")?.textContent.trim() || "11A1";
-
-            const wrapper = document.createElement("div");
-            wrapper.style.position = "fixed";
-            wrapper.style.left = "-9999px";
-            wrapper.style.top = "0";
-            wrapper.style.width = "760px";
-            wrapper.style.background = "#ffffff";
-            wrapper.style.padding = "14px 18px";
-            wrapper.style.fontFamily = '"Times New Roman", Times, Georgia, serif';
-            wrapper.style.color = "#0f172a";
-
-            const metaBar = document.createElement("div");
-            metaBar.style.display = "flex";
-            metaBar.style.justifyContent = "space-between";
-            metaBar.style.fontSize = "11pt";
-            metaBar.style.borderBottom = "1.5px solid #0f172a";
-            metaBar.style.paddingBottom = "5px";
-            metaBar.style.marginBottom = "8px";
-            metaBar.innerHTML = `<span><strong>Fox-lab</strong> | ${groupName} – Lớp ${className}</span><span>Thời gian: ${new Date().toLocaleString("vi-VN")}</span>`;
-            wrapper.appendChild(metaBar);
-
-            const clone = section.cloneNode(true);
-            clone.classList.remove("hidden-part", "temp-export-hide", "page-break-part");
-            clone.style.marginTop = "0";
-            clone.querySelectorAll(".no-print").forEach(el => el.remove());
-            clone.querySelectorAll('[contenteditable="true"]').forEach(el => {
-                el.style.borderBottom = "none";
-                el.style.padding = "0";
-            });
-
-            const origCanvases = section.querySelectorAll("canvas");
-            const cloneCanvases = clone.querySelectorAll("canvas");
-            const imgDecodePromises = [];
-            origCanvases.forEach((origC, idx) => {
-                if (cloneCanvases[idx]) {
-                    const img = document.createElement("img");
-                    try {
-                        img.src = origC.toDataURL("image/png");
-                    } catch (e) {
-                        img.src = "";
-                    }
-                    img.style.width = origC.offsetWidth ? origC.offsetWidth + "px" : "100%";
-                    img.style.maxWidth = "100%";
-                    img.style.height = "auto";
-                    img.style.display = "block";
-                    img.style.margin = "0 auto";
-                    cloneCanvases[idx].parentNode.replaceChild(img, cloneCanvases[idx]);
-                    if (typeof img.decode === "function" && img.src) {
-                        imgDecodePromises.push(img.decode().catch(() => { }));
-                    }
-                }
-            });
-
-            wrapper.appendChild(clone);
-            document.body.appendChild(wrapper);
-
-            Promise.all(imgDecodePromises).then(() => html2canvas(wrapper, {
-                scale: 2,
-                backgroundColor: "#ffffff",
-                useCORS: true,
-                logging: false
-            })).then((canvas) => {
-                if (wrapper.parentNode) document.body.removeChild(wrapper);
-                canvas.toBlob((blob) => {
-                    if (!blob) return;
-                    const pngUrl = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = pngUrl;
-                    a.download = safeFile;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
-                    showToast(`Đã xuất ảnh: ${safeFile}`);
-                }, "image/png");
-            }).catch((err) => {
-                if (wrapper.parentNode) document.body.removeChild(wrapper);
-                console.error(err);
-                exportSinglePartToPDF(partId, fileTag);
-            });
-        }
 
         function appendOscCsvRows(targetRows) {
             if (!dualSourceMode) {
@@ -5534,7 +5399,6 @@
             window.addEventListener("beforeunload", handleReportExit);
         });
     </script>
-    <script src="graph-snapshot.js"></script>
 </body>
 
 </html>

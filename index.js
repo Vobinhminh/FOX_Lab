@@ -98,7 +98,7 @@ async function checkAppVersion() {
 
 
     const btnStartA = document.getElementById('btnStartA'), btnStartB = document.getElementById('btnStartB');
-    const pauseButton = document.getElementById('pauseButton'), btnManualAnalysis = document.getElementById('btnManualAnalysis'), resetButton = document.getElementById('resetButton'), btnCalib = document.getElementById('btnCalib');
+    const pauseButton = document.getElementById('pauseButton'), resetButton = document.getElementById('resetButton'), btnCalib = document.getElementById('btnCalib');
     const btnAnalysis = document.getElementById('btnAnalysis'), infoMessageText = document.getElementById('infoMessageText');
     const channelModeSelect = document.getElementById('channelModeSelect'), modeSelect = document.getElementById('modeSelect'), speedSelect = document.getElementById('speedSelect');
     const displayModeSelect = document.getElementById('displayModeSelect');
@@ -110,6 +110,7 @@ async function checkAppVersion() {
 
     if (btnCalib) {
         btnCalib.addEventListener('click', () => {
+            closeSignalProcessingMenu();
             if (isDemoMode) {
                 alert("Chức năng Hiệu chuẩn Micro bị khóa ở bản Dùng thử Demo. Vui lòng kích hoạt bản Full để sử dụng!");
                 openLicenseModal();
@@ -601,20 +602,20 @@ async function checkAppVersion() {
             return;
         }
 
-        // 2. Dao động ký 2 nguồn + Tự dừng (Chế độ dừng): Gom vào nút "Phân tích đồ thị", ẩn nút "Xử lý nguồn âm"
+        // 2. Dao động ký 2 nguồn + Tự dừng (Chế độ dừng): đã gom vào các mục 2 nguồn trong menu
         if (displayMode !== 'dbMeter' && mode === '2' && surveyMode === 'auto') {
             btnAnalysis.style.display = 'none';
             btnAnalysis.disabled = true;
             return;
         }
 
-        btnAnalysis.style.display = 'inline-block';
+        btnAnalysis.style.display = 'flex';
+        btnAnalysis.className = 'ap-menu-item';
         if (isDemoMode) {
             btnAnalysis.disabled = true;
             btnAnalysis.textContent = (displayMode === 'dbMeter')
                 ? "Phân tích MCĐ (Bản Full)"
                 : (mode === '1' ? "Phân tích FFT (Bản Full)" : "Xử lý nguồn âm (Bản Full)");
-            btnAnalysis.className = 'btn-slate';
             return;
         }
 
@@ -623,38 +624,31 @@ async function checkAppVersion() {
             if (isPaused && hasHistory) {
                 btnAnalysis.disabled = false;
                 btnAnalysis.textContent = "Phân tích MCĐ nguồn âm";
-                btnAnalysis.className = 'btn-green';
             } else {
                 btnAnalysis.disabled = true;
                 btnAnalysis.textContent = "Phân tích MCĐ nguồn âm";
-                btnAnalysis.className = 'btn-slate';
             }
         } else if (mode === '2') {
-            // Dao động ký 2 nguồn (cả Tự dừng và Liên tục): Hiển thị "Xử lý nguồn âm"
             if (activeChannels === 2) {
                 btnAnalysis.disabled = false;
                 btnAnalysis.textContent = "Xử lý nguồn âm";
-                btnAnalysis.className = 'btn-pink';
             } else {
                 btnAnalysis.disabled = true;
                 btnAnalysis.textContent = "Xử lý nguồn âm";
-                btnAnalysis.className = 'btn-slate';
             }
         } else {
-            // Dao động ký 1 nguồn + Tự dừng: THÊM chức năng "Phân tích FFT"
             if (channelConfig.A.active && isPaused) {
                 btnAnalysis.disabled = false;
                 btnAnalysis.textContent = "Phân tích FFT";
-                btnAnalysis.className = 'btn-purple';
             } else {
                 btnAnalysis.disabled = true;
                 btnAnalysis.textContent = "Phân tích FFT";
-                btnAnalysis.className = 'btn-slate';
             }
         }
     }
 
     btnAnalysis.addEventListener('click', () => {
+        closeSignalProcessingMenu();
         const displayMode = getDisplayMode();
         const mode = getActiveChannelMode();
         const surveyMode = modeSelect.value;
@@ -754,7 +748,12 @@ async function checkAppVersion() {
         saveAppState();
     });
 
-    const analysisPointDropdown = document.getElementById('analysisPointDropdown');
+    const analysisPointDropdown = document.getElementById('signalProcessingDropdown');
+    const btnSignalProcessing = document.getElementById('btnSignalProcessing');
+    function closeSignalProcessingMenu() {
+        if (analysisPointDropdown) analysisPointDropdown.classList.remove('open');
+    }
+    window.closeSignalProcessingMenu = closeSignalProcessingMenu;
     const optPickTwoPoints = document.getElementById('optPickTwoPoints');
     const optKinematicsGraphs = document.getElementById('optKinematicsGraphs');
     const optTwoSourcePoints = document.getElementById('optTwoSourcePoints');
@@ -793,30 +792,28 @@ async function checkAppVersion() {
     }
 
     function updateManualAnalysisButtonState() {
-        if (!btnManualAnalysis) return;
         const mode = getActiveChannelMode();
         const isOsc = (getDisplayMode() === 'oscilloscope');
         const isContinuous = isContinuousMode || (modeSelect && modeSelect.value === 'continuous');
+        const graphItemIds = ['optPickTwoPoints', 'optKinematicsGraphs', 'optTwoSourcePoints', 'optTwoSourceOverlay', 'optTwoSourceSum'];
 
         if (!isOsc || isContinuous) {
-            btnManualAnalysis.style.display = 'none';
-            if (analysisPointDropdown) {
-                analysisPointDropdown.style.display = 'none';
-                analysisPointDropdown.classList.remove('open');
-            }
+            graphItemIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
             if (isManualAnalysisMode || isTwoSourceGraphAnalysisMode) resetManualAnalysisState();
             if (typeof closeKinematicsModal === 'function' && isKinematicsModalOpen) closeKinematicsModal();
             return;
         }
 
-        if (analysisPointDropdown) analysisPointDropdown.style.display = 'inline-flex';
-        btnManualAnalysis.style.display = 'inline-block';
+        syncAnalysisPointMenuItems(mode);
 
         if (isDemoMode) {
-            btnManualAnalysis.disabled = true;
-            btnManualAnalysis.textContent = "Phân tích đồ thị (Bản Full)";
-            btnManualAnalysis.className = "btn-slate";
-            if (analysisPointDropdown) analysisPointDropdown.classList.remove('open');
+            graphItemIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = true;
+            });
             if (isManualAnalysisMode || isTwoSourceGraphAnalysisMode) resetManualAnalysisState();
             return;
         }
@@ -824,37 +821,42 @@ async function checkAppVersion() {
         const samplesNeeded = Math.floor(sampleRate * totalTimeOnScreen);
         const minSamples = Math.max(64, Math.min(samplesNeeded, 512));
 
-        syncAnalysisPointMenuItems(mode);
-
         if (mode === '1') {
             if (isTwoSourceGraphAnalysisMode) resetManualAnalysisState();
-            if (!isManualAnalysisMode) {
-                btnManualAnalysis.textContent = "Phân tích đồ thị ";
-                btnManualAnalysis.className = "btn-purple";
-            }
             const hasEnoughDataA = channelConfig.A.active && channelConfig.A.data && channelConfig.A.index > minSamples;
-            if (isPaused && hasEnoughDataA) {
-                btnManualAnalysis.disabled = false;
-            } else {
-                btnManualAnalysis.disabled = true;
-                if (analysisPointDropdown) analysisPointDropdown.classList.remove('open');
-                if (isManualAnalysisMode) resetManualAnalysisState();
+            const canAnalyze1 = Boolean(isPaused && hasEnoughDataA);
+            ['optPickTwoPoints', 'optKinematicsGraphs'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !canAnalyze1;
+            });
+            if (!canAnalyze1 && isManualAnalysisMode) resetManualAnalysisState();
+            if (btnSignalProcessing) {
+                if (isManualAnalysisMode) {
+                    btnSignalProcessing.textContent = "Đang chọn điểm (Thoát)";
+                    btnSignalProcessing.className = "btn-orange";
+                } else {
+                    btnSignalProcessing.textContent = "Xử lý tín hiệu đo ▾";
+                    btnSignalProcessing.className = "btn-purple";
+                }
             }
         } else {
-            // Dao động ký 2 nguồn + Tự dừng: Gom chức năng (1. Phân tích điểm T, f; 2. Vẽ đồ thị Ghép sóng & Tổng hợp)
             if (isManualAnalysisMode) resetManualAnalysisState();
-            if (!isTwoSourceGraphAnalysisMode) {
-                btnManualAnalysis.textContent = "Phân tích đồ thị ";
-                btnManualAnalysis.className = "btn-purple";
-            }
             const hasEnoughDataA = channelConfig.A.active && channelConfig.A.data && channelConfig.A.index > minSamples;
             const hasEnoughDataB = channelConfig.B.active && channelConfig.B.data && channelConfig.B.index > minSamples;
-            if (isPaused && hasEnoughDataA && hasEnoughDataB) {
-                btnManualAnalysis.disabled = false;
-            } else {
-                btnManualAnalysis.disabled = true;
-                if (analysisPointDropdown) analysisPointDropdown.classList.remove('open');
-                if (isTwoSourceGraphAnalysisMode) resetManualAnalysisState();
+            const canAnalyze2 = Boolean(isPaused && hasEnoughDataA && hasEnoughDataB);
+            ['optTwoSourcePoints', 'optTwoSourceOverlay', 'optTwoSourceSum'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !canAnalyze2;
+            });
+            if (!canAnalyze2 && isTwoSourceGraphAnalysisMode) resetManualAnalysisState();
+            if (btnSignalProcessing) {
+                if (isTwoSourceGraphAnalysisMode) {
+                    btnSignalProcessing.textContent = "Đang chọn điểm 2 nguồn (Thoát)";
+                    btnSignalProcessing.className = "btn-orange";
+                } else {
+                    btnSignalProcessing.textContent = "Xử lý tín hiệu đo ▾";
+                    btnSignalProcessing.className = "btn-purple";
+                }
             }
         }
     }
@@ -866,9 +868,9 @@ async function checkAppVersion() {
         twoSourcePoints = { A: [], B: [] };
         draggingTwoSourcePoint = null;
         if (analysisPointDropdown) analysisPointDropdown.classList.remove('open');
-        if (btnManualAnalysis) {
-            btnManualAnalysis.textContent = "Phân tích đồ thị ";
-            btnManualAnalysis.className = "btn-purple";
+        if (btnSignalProcessing) {
+            btnSignalProcessing.textContent = "Xử lý tín hiệu đo ▾";
+            btnSignalProcessing.className = "btn-purple";
         }
         closeManualHud();
     }
@@ -878,42 +880,14 @@ async function checkAppVersion() {
         if (hud) hud.style.display = 'none';
     }
 
-    if (btnManualAnalysis && analysisPointDropdown) {
-        btnManualAnalysis.addEventListener('click', (e) => {
+    if (btnSignalProcessing && analysisPointDropdown) {
+        btnSignalProcessing.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (isContinuousMode || (modeSelect && modeSelect.value === 'continuous')) {
-                return;
-            }
-            if (isDemoMode) {
-                alert("Chức năng Phân tích đồ thị bị khóa ở chế độ Dùng thử Demo. Vui lòng nhập Key bản Full!");
-                openLicenseModal();
-                return;
-            }
-            const mode = getActiveChannelMode();
-            if (!isPaused || getDisplayMode() !== 'oscilloscope') {
-                alert("Chức năng Phân tích đồ thị chỉ khả dụng ở chế độ đo Tự dừng, hiển thị Dao động ký và đã bấm Dừng đo!");
-                return;
-            }
-
-            if (mode === '2') {
-                if (!channelConfig.A.active || !channelConfig.B.active) {
-                    alert("Vui lòng bật cả Kênh A và Kênh B và bấm Đo / Dừng trước khi phân tích!");
-                    return;
-                }
-                if (isTwoSourceGraphAnalysisMode) {
-                    resetManualAnalysisState();
-                    infoMessageText.innerHTML = "Đã thoát chế độ phân tích điểm 2 nguồn.";
-                    infoMessageText.style.color = "#0284c7";
-                    drawFrame();
-                    return;
-                }
-                syncAnalysisPointMenuItems('2');
-                analysisPointDropdown.classList.toggle('open');
-                return;
-            }
-
-            if (!channelConfig.A.active) {
-                alert("Vui lòng bật Kênh A và bấm Đo / Dừng trước khi phân tích!");
+            if (isTwoSourceGraphAnalysisMode) {
+                resetManualAnalysisState();
+                infoMessageText.innerHTML = "Đã thoát chế độ phân tích điểm 2 nguồn.";
+                infoMessageText.style.color = "#0284c7";
+                drawFrame();
                 return;
             }
             if (isManualAnalysisMode) {
@@ -945,8 +919,10 @@ async function checkAppVersion() {
             isManualAnalysisMode = true;
             manualPoints = [];
             closeManualHud();
-            btnManualAnalysis.textContent = "Đang chọn điểm (Thoát)";
-            btnManualAnalysis.className = "btn-orange";
+            if (btnSignalProcessing) {
+                btnSignalProcessing.textContent = "Đang chọn điểm (Thoát)";
+                btnSignalProcessing.className = "btn-orange";
+            }
             infoMessageText.innerHTML = "Chức năng 1 (Chọn 2 điểm): Click/chạm chọn <span class='info-badge'>Điểm 1 (P₁)</span> trên đồ thị sóng Kênh A.";
             infoMessageText.style.color = "#7c3aed";
             drawFrame();
@@ -1450,13 +1426,13 @@ async function checkAppVersion() {
         const isOsc = (getDisplayMode() === 'oscilloscope');
         const btnOscCalib = document.getElementById('btnOscCalib');
         if (btnOscCalib) {
-            btnOscCalib.style.display = isOsc ? 'inline-block' : 'none';
+            btnOscCalib.style.display = isOsc ? 'flex' : 'none';
             btnOscCalib.textContent = (typeof oscAutoLiveEnabled !== 'undefined' && oscAutoLiveEnabled)
                 ? 'Hiệu chỉnh biên độ (Tự động)'
                 : 'Hiệu chỉnh biên độ';
         }
         if (btnCalib) {
-            btnCalib.style.display = isOsc ? 'none' : 'inline-block';
+            btnCalib.style.display = isOsc ? 'none' : 'flex';
             btnCalib.textContent = 'Hiệu chuẩn';
         }
         updateManualAnalysisButtonState();
@@ -2093,8 +2069,10 @@ async function checkAppVersion() {
         isManualAnalysisMode = false;
         manualPoints = [];
         draggingTwoSourcePoint = null;
-        btnManualAnalysis.textContent = "Đang phân tích 4 điểm (Thoát)";
-        btnManualAnalysis.className = "btn-orange";
+        if (btnSignalProcessing) {
+            btnSignalProcessing.textContent = "Đang phân tích 4 điểm (Thoát)";
+            btnSignalProcessing.className = "btn-orange";
+        }
 
         if (resetPoints) {
             twoSourcePoints = { A: [], B: [] };
@@ -3604,8 +3582,11 @@ async function checkAppVersion() {
             return;
         }
 
-        if (!channelConfig.A.active) {
-            alert('Kênh A đang khóa! Vui lòng bật Micro Kênh A trên thanh công cụ trước khi đo lấy mốc L₀.');
+        const mode = getActiveChannelMode();
+        const refChSel = document.getElementById('sourceRefChannelSelect');
+        const targetCh = (mode === '2' && refChSel && refChSel.value === 'B') ? 'B' : 'A';
+        if (!channelConfig[targetCh] || !channelConfig[targetCh].active) {
+            alert(`Kênh ${targetCh} đang khóa! Vui lòng bật Micro Kênh ${targetCh} trên thanh công cụ trước khi đo lấy mốc L₀.`);
             return;
         }
 
@@ -3632,7 +3613,7 @@ async function checkAppVersion() {
 
         const samples = [];
         sourceRefState.sampleInterval = setInterval(() => {
-            const dbVal = getCurrentCalibratedDbForRef('A');
+            const dbVal = getCurrentCalibratedDbForRef(targetCh);
             if (typeof dbVal === 'number' && Number.isFinite(dbVal) && dbVal > 0) {
                 samples.push(dbVal);
             }
@@ -3654,7 +3635,7 @@ async function checkAppVersion() {
                 updateSourceRefUI();
             } else {
                 if (msgEl) {
-                    msgEl.innerHTML = 'Không thu được tín hiệu âm thanh hợp lệ! Hãy kiểm tra Micro Kênh A và thử lại.';
+                    msgEl.innerHTML = `Không thu được tín hiệu âm thanh hợp lệ! Hãy kiểm tra Micro Kênh ${targetCh} và thử lại.`;
                     msgEl.style.color = '#dc2626';
                 }
             }
@@ -3935,6 +3916,26 @@ async function checkAppVersion() {
     }
 
     function updateCalibDisplay() {
+        const mode = getActiveChannelMode();
+        const getSelectedMicLabel = (selEl) => {
+            if (!selEl || !selEl.options || selEl.selectedIndex < 0) return 'Mặc định';
+            const txt = selEl.options[selEl.selectedIndex].text || 'Mặc định';
+            return txt.length > 34 ? txt.slice(0, 32) + '…' : txt;
+        };
+        const micLabelA = getSelectedMicLabel(micSelectA);
+        const micLabelB = getSelectedMicLabel(micSelectB);
+        const nameAEl = document.getElementById('calibMicNameA');
+        const nameBEl = document.getElementById('calibMicNameB');
+        if (nameAEl) nameAEl.textContent = micLabelA;
+        if (nameBEl) nameBEl.textContent = micLabelB;
+
+        const refChRow = document.getElementById('sourceRefChannelRow');
+        const refChSel = document.getElementById('sourceRefChannelSelect');
+        if (refChRow) refChRow.style.display = (mode === '2') ? 'flex' : 'none';
+        if (refChSel && refChSel.options.length >= 2) {
+            refChSel.options[0].text = `Kênh A (${micLabelA})`;
+            refChSel.options[1].text = `Kênh B (${micLabelB})`;
+        }
         const rawAEl = document.getElementById('calibRawValueA');
         const rawBEl = document.getElementById('calibRawValueB');
         const offAEl = document.getElementById('calibOffsetDisplayA');
