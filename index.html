@@ -162,21 +162,28 @@
                 </div>
 
                 <button id="pauseButton" class="btn-green" disabled>Đo / Dừng</button>
-                <div class="analysis-point-dropdown" id="signalProcessingDropdown">
-                    <button type="button" id="btnSignalProcessing" class="btn-purple"
-                        title="Tất cả chức năng xử lý, phân tích, hiệu chuẩn và xuất báo cáo">Xử lý tín hiệu đo ▾</button>
-                    <div class="analysis-point-menu" id="signalProcessingMenu">
-                        <button type="button" class="ap-menu-item" id="optPickTwoPoints">Chọn 2 điểm đo T, f, Δφ</button>
-                        <button type="button" class="ap-menu-item" id="optKinematicsGraphs">Vẽ đồ thị liên quan (u-t, v-t, a-t)</button>
-                        <button type="button" class="ap-menu-item" id="optTwoSourcePoints" style="display: none;">Phân tích điểm 2 nguồn (T, f)</button>
-                        <button type="button" class="ap-menu-item" id="optTwoSourceOverlay" style="display: none;">Ghép sóng (Độ lệch pha Δφ)</button>
-                        <button type="button" class="ap-menu-item" id="optTwoSourceSum" style="display: none;">Tổng hợp sóng (u = uA + uB)</button>
-                        <button type="button" class="ap-menu-item" id="btnAnalysis" disabled>Phân tích FFT</button>
+                <div class="analysis-point-dropdown" id="analysisPointDropdown">
+                    <button id="btnManualAnalysis" class="btn-purple" style="display: inline-block;" disabled
+                        title="Chọn chức năng phân tích đồ thị Kênh A (chế độ Tự dừng, 1 nguồn)">Phân tích đồ
+                        thị</button>
+                    <div class="analysis-point-menu" id="analysisPointMenu">
+                        <button type="button" class="ap-menu-item" id="optPickTwoPoints">1. Chọn 2 điểm đo T, f,
+                            Δφ</button>
+                        <button type="button" class="ap-menu-item" id="optKinematicsGraphs">2. Vẽ các đồ thị liên quan
+                            (u-t, v-t, a-t)</button>
+                        <button type="button" class="ap-menu-item" id="optTwoSourcePoints" style="display: none;">1.
+                            Phân tích điểm (Xác định T, f)</button>
+                        <button type="button" class="ap-menu-item" id="optTwoSourceOverlay" style="display: none;">2.
+                            Ghép sóng (Tính độ lệch pha Δφ)</button>
+                        <button type="button" class="ap-menu-item" id="optTwoSourceSum" style="display: none;">3. Tổng
+                            hợp sóng (u = uA + uB)</button>
                     </div>
                 </div>
                 <button id="resetButton" class="btn-orange">Làm mới</button>
-                <button id="btnOscCalib" class="btn-orange" style="display: none;" onclick="openOscCalibModal()">Hiệu chỉnh biên độ</button>
+                <button id="btnOscCalib" class="btn-orange" style="display: none;" onclick="openOscCalibModal()">Hiệu
+                    chỉnh biên độ</button>
                 <button id="btnCalib" class="btn-orange" style="display: none;">Hiệu chuẩn</button>
+                <button id="btnAnalysis" class="btn-slate" disabled>Xử lý nguồn âm</button>
                 <button id="btnExportReport" class="btn-blue" onclick="navigateToStandaloneReport()"
                     title="Mở trang phiếu báo cáo thí nghiệm A4 (report.html)">Xuất báo cáo</button>
                 <button id="fullscreenButton" class="btn-slate" onclick="toggleFullScreen()">Mở rộng</button>
@@ -214,10 +221,6 @@
 
     <div id="oscilloscopeWrapper">
         <canvas id="oscilloscope"></canvas>
-        <button type="button" id="manualResultTriggerBtn" class="btn-blue" onclick="revealManualResultHud()"
-            style="display:none; position:absolute; bottom:14px; left:14px; z-index:65; padding:7px 14px; font-size:12.5px; font-weight:700; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,0.28);">
-            Kết quả
-        </button>
         <div id="manualAnalysisHud">
             <div class="ma-header">
                 <span>KẾT QUẢ PHÂN TÍCH 2 ĐIỂM &amp; ĐỐI CHIẾU TỰ ĐỘNG</span>
@@ -479,6 +482,10 @@
             onclick="event.stopPropagation()">
             <div class="modal-header" style="flex-shrink: 0; background: linear-gradient(90deg, #059669, #10b981); padding: 12px 16px;">
                 <span style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
                     Hiệu chuẩn Micro &amp; Mốc chuẩn Nguồn âm (r₀, L₀)
                 </span>
                 <button class="btn-slate" onclick="closeCalibModal()"
@@ -499,9 +506,8 @@
                     <div
                         style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:10px;">
                         <h4
-                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                            <span>Hiệu chuẩn Kênh A</span>
-                            <span id="calibMicNameA" style="font-size:11.5px; font-weight:600; color:#dc2626;"></span>
+                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; gap:6px;">
+                            Hiệu chuẩn Kênh A
                         </h4>
                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                             <label style="flex:1; font-weight:600; color:#334155;">Giá trị đo thô hiện tại
@@ -529,9 +535,8 @@
                     <div id="calibChannelBBox"
                         style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
                         <h4
-                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-                            <span>Hiệu chuẩn Kênh B</span>
-                            <span id="calibMicNameB" style="font-size:11.5px; font-weight:600; color:#2563eb;"></span>
+                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; gap:6px;">
+                            Hiệu chuẩn Kênh B
                         </h4>
                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                             <label style="flex:1; font-weight:600; color:#334155;">Giá trị đo thô hiện tại
@@ -575,13 +580,6 @@
                         rồi bấm <b>"Đo lấy mốc L₀ (1.5s)"</b> (hoặc nhập trực tiếp cặp số <b>r₀, L₀</b> từ đề bài).
                     </p>
 
-                    <div id="sourceRefChannelRow" style="display:none; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-                        <label for="sourceRefChannelSelect" style="font-weight:700; color:#0f172a; white-space:nowrap;">Chọn Micro đo mốc L₀:</label>
-                        <select id="sourceRefChannelSelect" style="flex:1; min-width:180px; padding:5px 8px; border:1px solid #93c5fd; border-radius:6px; font-weight:600; background:#ffffff; color:#0f172a;">
-                            <option value="A">Kênh A</option>
-                            <option value="B">Kênh B</option>
-                        </select>
-                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;">
                         <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:135px;">
                             <label for="sourceRefR0Input" style="font-weight:700; color:#0f172a; white-space:nowrap;">r₀
@@ -788,7 +786,7 @@
                         <div class="fox-msg-actions-bar">
                             <button class="fox-speak-btn" onclick="speakFoxText(this)"
                                 title="Nghe AI đọc phản hồi">Nghe</button>
-                            <button class="fox-export-btn" onclick="exportChatReport(this)">Tải lịch sử chat</button>
+                            <button class="fox-export-btn" onclick="exportChatReport(this)">Tải báo cáo</button>
                         </div>
                     </div>
                 </div>
