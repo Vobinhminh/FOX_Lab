@@ -172,13 +172,13 @@
                         <button type="button" class="ap-menu-item" id="optTwoSourceOverlay" style="display: none;">Ghép sóng (Độ lệch pha Δφ)</button>
                         <button type="button" class="ap-menu-item" id="optTwoSourceSum" style="display: none;">Tổng hợp sóng (u = uA + uB)</button>
                         <button type="button" class="ap-menu-item" id="btnAnalysis" disabled>Phân tích FFT</button>
-                        <button type="button" class="ap-menu-item" id="btnExportReport" onclick="navigateToStandaloneReport(); closeSignalProcessingMenu();"
-                            title="Mở trang phiếu báo cáo thí nghiệm A4 (report.html)">Xuất báo cáo</button>
                     </div>
                 </div>
                 <button id="resetButton" class="btn-orange">Làm mới</button>
                 <button id="btnOscCalib" class="btn-orange" style="display: none;" onclick="openOscCalibModal()">Hiệu chỉnh biên độ</button>
                 <button id="btnCalib" class="btn-orange" style="display: none;">Hiệu chuẩn</button>
+                <button id="btnExportReport" class="btn-blue" onclick="navigateToStandaloneReport()"
+                    title="Mở trang phiếu báo cáo thí nghiệm A4 (report.html)">Xuất báo cáo</button>
                 <button id="fullscreenButton" class="btn-slate" onclick="toggleFullScreen()">Mở rộng</button>
             </div>
 
@@ -788,7 +788,7 @@
                         <div class="fox-msg-actions-bar">
                             <button class="fox-speak-btn" onclick="speakFoxText(this)"
                                 title="Nghe AI đọc phản hồi">Nghe</button>
-                            <button class="fox-export-btn" onclick="exportChatReport(this)">Tải báo cáo</button>
+                            <button class="fox-export-btn" onclick="exportChatReport(this)">Tải lịch sử chat</button>
                         </div>
                     </div>
                 </div>

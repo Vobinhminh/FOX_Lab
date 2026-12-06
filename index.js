@@ -6870,7 +6870,7 @@ async function checkAppVersion() {
         const safeText = sanitizeChatHtml(text);
         const formattedText = sender === 'bot' ? formatMathText(safeText) : safeText;
         let actionBtns = sender === 'bot'
-            ? `<button class="fox-speak-btn"onclick="speakFoxText(this)"title="Nghe AI đọc phản hồi">Nghe</button><button class="fox-copy-btn"onclick="copyFoxText(this)">Copy</button><button class="fox-export-btn"onclick="exportChatReport(this)">Tải báo cáo</button>`
+            ? `<button class="fox-speak-btn"onclick="speakFoxText(this)"title="Nghe AI đọc phản hồi">Nghe</button><button class="fox-copy-btn"onclick="copyFoxText(this)">Copy</button><button class="fox-export-btn"onclick="exportChatReport(this)">Tải lịch sử chat</button>`
             : '';
         let actionsBar = sender === 'bot' ? `<div class="fox-msg-actions-bar">${actionBtns}</div>` : '';
         html += `<div class="fox-msg-group"><div class="fox-msg-bubble">${formattedText}</div>${actionsBar}</div>`;
@@ -7824,7 +7824,7 @@ async function checkAppVersion() {
     window.syncExportReportButtonVisibility = function () {
         const exportBtn = document.getElementById("btnExportReport");
         if (!exportBtn) return;
-        exportBtn.style.display = window.isFoxReportOpen() ? "none" : "inline-block";
+        exportBtn.style.display = "inline-block";
     };
 
     window.navigateToStandaloneReport = function () {
@@ -7839,6 +7839,7 @@ async function checkAppVersion() {
         if (reportWin) {
             window._foxReportWinRef = reportWin;
             window._foxReportIsOpen = true;
+            try { reportWin.focus(); } catch (e) {}
         } else {
             window.location.href = targetPage;
         }
