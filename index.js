@@ -1968,12 +1968,14 @@ async function checkAppVersion() {
         }
 
         const autoFreq = computeFrozenAutoFrequency();
-        const dispT_ms = Number(res.T_ms.toFixed(2));
+        const nCycles = Math.max(0.01, Number((res.dt_ms / res.T_ms).toFixed(2)));
+        const dispT_ms = Math.round(res.T_ms * 100 + 1e-9) / 100;
         const dispF_Hz = dispT_ms > 0 ? (1000.0 / dispT_ms) : res.f_Hz;
         const autoT_ms = autoFreq > 0 ? (1000.0 / autoFreq) : 0;
         const relErrorPct = (autoFreq > 0) ? (Math.abs(dispF_Hz - autoFreq) / autoFreq) * 100.0 : null;
 
-        let summaryHtml = `Đo 2 điểm: <span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
+        let summaryHtml = `Đo 2 điểm: <span class="info-badge">N = ${nCycles}</span> | ` +
+            `<span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
             `<span class="info-badge">T = ${dispT_ms.toFixed(2)} ms</span> | ` +
             `<span class="info-badge">f = ${dispF_Hz.toFixed(1)} Hz</span> | ` +
             `<span class="info-badge">Δφ = ${res.deltaPhiDeg.toFixed(1)}°</span>`;
@@ -1995,6 +1997,7 @@ async function checkAppVersion() {
                     <div>• Chu kỳ đo 2 điểm (T): <span class="ma-val-manual">${dispT_ms.toFixed(2)} ms</span></div>
                     <div>• Tần số đo 2 điểm (f): <span class="ma-val-manual">${dispF_Hz.toFixed(2)} Hz</span></div>
                     <div>• Tần số tự động (f<sub>auto</sub>): <span class="ma-val-auto">${autoFreq > 0 ? autoFreq.toFixed(2) + 'Hz' : '--'}</span></div>
+                    <div>• Số chu kỳ (N): <span class="ma-val-manual">${nCycles}</span></div>
                 </div>
                 <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.18); font-size:11.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
                     <span>Công thức: <i>T = 2π·Δt / Δφ</i> &nbsp;|&nbsp; <i>f = 1 / T</i></span>
@@ -7448,7 +7451,9 @@ async function checkAppVersion() {
                 const res = winInfo ? calculateFromGraphClicks(manualPoints[0], manualPoints[1], winInfo) : null;
                 if (res && res.dt_ms > 0 && res.T_ms > 0) {
                     const N = Math.max(0.01, Number((res.dt_ms / res.T_ms).toFixed(2)));
-                    entry = { kenh: "", soChuKi: N, deltaT_ms: Number(res.dt_ms.toFixed(2)), imageBase64: snapImg };
+                    const tMs = Math.round(res.T_ms * 100 + 1e-9) / 100;
+                    const fVal = tMs > 0 ? Number((1000.0 / tMs).toFixed(2)) : Number(res.f_Hz.toFixed(2));
+                    entry = { kenh: "", soChuKi: N, deltaT_ms: Number(res.dt_ms.toFixed(2)), T_ms: tMs, f_Hz: fVal, imageBase64: snapImg };
                 }
             }
             if (!entry) {
@@ -7458,7 +7463,9 @@ async function checkAppVersion() {
                 if (fHz > 0) {
                     const N = Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fHz).toFixed(2)));
                     const dtMs = Number(((N * 1000) / fHz).toFixed(2));
-                    entry = { kenh: "", soChuKi: N, deltaT_ms: dtMs, imageBase64: snapImg };
+                    const tMs = Math.round((1000.0 / fHz) * 100 + 1e-9) / 100;
+                    const fVal = tMs > 0 ? Number((1000.0 / tMs).toFixed(2)) : Number(fHz.toFixed(2));
+                    entry = { kenh: "", soChuKi: N, deltaT_ms: dtMs, T_ms: tMs, f_Hz: fVal, imageBase64: snapImg };
                 }
             }
             if (!entry) {
@@ -7486,7 +7493,9 @@ async function checkAppVersion() {
                     const resA = winA ? calculateFromGraphClicks(twoSourcePoints.A[0], twoSourcePoints.A[1], winA, "A") : null;
                     if (resA && resA.dt_ms > 0 && resA.T_ms > 0) {
                         const nA = Math.max(0.01, Number((resA.dt_ms / resA.T_ms).toFixed(2)));
-                        entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), imageBase64: snapImg };
+                        const tA = Math.round(resA.T_ms * 100 + 1e-9) / 100;
+                        const fAVal = tA > 0 ? Number((1000.0 / tA).toFixed(2)) : Number(resA.f_Hz.toFixed(2));
+                        entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), T_ms: tA, f_Hz: fAVal, imageBase64: snapImg };
                     }
                 }
                 if (typeof twoSourcePoints !== "undefined" && Array.isArray(twoSourcePoints.B) && twoSourcePoints.B.length === 2 &&
@@ -7495,18 +7504,24 @@ async function checkAppVersion() {
                     const resB = winB ? calculateFromGraphClicks(twoSourcePoints.B[0], twoSourcePoints.B[1], winB, "B") : null;
                     if (resB && resB.dt_ms > 0 && resB.T_ms > 0) {
                         const nB = Math.max(0.01, Number((resB.dt_ms / resB.T_ms).toFixed(2)));
-                        entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), imageBase64: snapImg };
+                        const tB = Math.round(resB.T_ms * 100 + 1e-9) / 100;
+                        const fBVal = tB > 0 ? Number((1000.0 / tB).toFixed(2)) : Number(resB.f_Hz.toFixed(2));
+                        entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), T_ms: tB, f_Hz: fBVal, imageBase64: snapImg };
                     }
                 }
                 if (!entryA) {
                     const fA = (typeof currentCalcFreqA === "number" && currentCalcFreqA > 0) ? currentCalcFreqA : (computeFrozenChannelFrequency('A') || 0);
                     const nA = fA > 0 ? Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fA).toFixed(2))) : 1;
-                    entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: fA > 0 ? Number(((nA * 1000) / fA).toFixed(2)) : 0, imageBase64: snapImg };
+                    const tA = fA > 0 ? Math.round((1000.0 / fA) * 100 + 1e-9) / 100 : 0;
+                    const fAVal = tA > 0 ? Number((1000.0 / tA).toFixed(2)) : 0;
+                    entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: fA > 0 ? Number(((nA * 1000) / fA).toFixed(2)) : 0, T_ms: tA, f_Hz: fAVal, imageBase64: snapImg };
                 }
                 if (!entryB) {
                     const fB = (typeof currentCalcFreqB === "number" && currentCalcFreqB > 0) ? currentCalcFreqB : (computeFrozenChannelFrequency('B') || 0);
                     const nB = fB > 0 ? Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fB).toFixed(2))) : 1;
-                    entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: fB > 0 ? Number(((nB * 1000) / fB).toFixed(2)) : 0, imageBase64: snapImg };
+                    const tB = fB > 0 ? Math.round((1000.0 / fB) * 100 + 1e-9) / 100 : 0;
+                    const fBVal = tB > 0 ? Number((1000.0 / tB).toFixed(2)) : 0;
+                    entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: fB > 0 ? Number(((nB * 1000) / fB).toFixed(2)) : 0, T_ms: tB, f_Hz: fBVal, imageBase64: snapImg };
                 }
                 entryA.kenh = "Kênh A";
                 entryB.kenh = "Kênh B";

@@ -2248,10 +2248,14 @@
                         if (!kenhLabel && allowDualEntries && rawOscList.length > 1) {
                             kenhLabel = idx === 0 ? "Kênh A" : "Kênh B";
                         }
+                        const directT = normalizeNumber(rawOsc.T_ms, 0);
+                        const directF = normalizeNumber(rawOsc.f_Hz, 0);
                         oscEntries.push({
                             kenh: kenhLabel,
                             soChuKi: cyclesVal > 0 ? cyclesVal : 1,
                             deltaT_ms: Math.max(0, dtVal),
+                            T_ms: directT > 0 ? directT : null,
+                            f_Hz: directF > 0 ? directF : null,
                             imageBase64: oscImg
                         });
                     }
@@ -2267,10 +2271,14 @@
                     if (oscEntries.length === 1 && !oscEntries[0].kenh) {
                         oscEntries[0].kenh = "Kênh A";
                     }
+                    const directTB = normalizeNumber(extraChB.T_ms, 0);
+                    const directFB = normalizeNumber(extraChB.f_Hz, 0);
                     oscEntries.push({
                         kenh: "Kênh B",
                         soChuKi: cycB > 0 ? cycB : 1,
                         deltaT_ms: Math.max(0, dtB),
+                        T_ms: directTB > 0 ? directTB : null,
+                        f_Hz: directFB > 0 ? directFB : null,
                         imageBase64: imgB
                     });
                 }
@@ -2679,6 +2687,11 @@
             return Math.max(0.01, Number(n.toFixed(2)));
         }
 
+        function calcPeriodMs(dt, N) {
+            if (!(dt > 0) || !(N > 0)) return 0;
+            return Math.round((dt / N) * 100 + 1e-9) / 100;
+        }
+
         function applyHeaderAndMetaFields(data) {
             if (data.truong && byId("schoolName")) byId("schoolName").textContent = data.truong;
             if (data.toChuyenMon && byId("deptName")) byId("deptName").textContent = data.toChuyenMon;
@@ -2696,10 +2709,14 @@
         }
 
         function normalizeSavedOscSingle(r, allowChannelTag = false) {
+            const directT = normalizeNumber(r?.T_ms, 0);
+            const directF = normalizeNumber(r?.f_Hz, 0);
             return {
                 kenh: allowChannelTag ? normalizeChannelTag(r) : "",
                 soChuKi: normalizeCycles(r?.soChuKi, 1),
                 deltaT_ms: Math.max(0, normalizeNumber(r?.deltaT_ms, 0)),
+                T_ms: directT > 0 ? directT : null,
+                f_Hz: directF > 0 ? directF : null,
                 imageBase64: r?.imageBase64 || r?.anhBase64 || null
             };
         }
@@ -3355,8 +3372,8 @@
 
             const N = normalizeCycles(row.soChuKi, 1);
             const dt = Number(row.deltaT_ms) || 0;
-            const T = dt > 0 ? dt / N : 0;
-            const f = T > 0 ? 1000 / T : 0;
+            const T = (row.T_ms > 0) ? Number(row.T_ms) : calcPeriodMs(dt, N);
+            const f = (row.f_Hz > 0) ? Number(row.f_Hz) : (T > 0 ? 1000 / T : 0);
             const isChB = dualSourceMode && row.kenh && /b|2/i.test(row.kenh);
 
             const leftMargin = 55;
@@ -3414,8 +3431,8 @@
                 const hasReal = Boolean(row.imageBase64);
                 const N = normalizeCycles(row.soChuKi, 1);
                 const dt = Number(row.deltaT_ms) || 0;
-                const T = dt > 0 ? dt / N : 0;
-                const f = T > 0 ? 1000 / T : 0;
+                const T = (row.T_ms > 0) ? Number(row.T_ms) : calcPeriodMs(dt, N);
+                const f = (row.f_Hz > 0) ? Number(row.f_Hz) : (T > 0 ? 1000 / T : 0);
                 const chSuffix = (dualSourceMode && row.kenh) ? ` – ${row.kenh}` : "";
 
                 const card = document.createElement("div");
@@ -3451,13 +3468,13 @@
 
             const nA = normalizeCycles(pair.a.soChuKi, 1);
             const dtA = Number(pair.a.deltaT_ms) || 0;
-            const tA = dtA > 0 ? dtA / nA : 0;
-            const fA = tA > 0 ? 1000 / tA : 0;
+            const tA = (pair.a.T_ms > 0) ? Number(pair.a.T_ms) : calcPeriodMs(dtA, nA);
+            const fA = (pair.a.f_Hz > 0) ? Number(pair.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
 
             const nB = normalizeCycles(pair.b.soChuKi, 1);
             const dtB = Number(pair.b.deltaT_ms) || 0;
-            const tB = dtB > 0 ? dtB / nB : 0;
-            const fB = tB > 0 ? 1000 / tB : 0;
+            const tB = (pair.b.T_ms > 0) ? Number(pair.b.T_ms) : calcPeriodMs(dtB, nB);
+            const fB = (pair.b.f_Hz > 0) ? Number(pair.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
 
             const leftMargin = 42;
             const rightMargin = w - 42;
@@ -3516,13 +3533,13 @@
             oscRows2.forEach((pair, idx) => {
                 const nA = normalizeCycles(pair.a.soChuKi, 1);
                 const dtA = Number(pair.a.deltaT_ms) || 0;
-                const tA = dtA > 0 ? dtA / nA : 0;
-                const fA = tA > 0 ? 1000 / tA : 0;
+                const tA = (pair.a.T_ms > 0) ? Number(pair.a.T_ms) : calcPeriodMs(dtA, nA);
+                const fA = (pair.a.f_Hz > 0) ? Number(pair.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
 
                 const nB = normalizeCycles(pair.b.soChuKi, 1);
                 const dtB = Number(pair.b.deltaT_ms) || 0;
-                const tB = dtB > 0 ? dtB / nB : 0;
-                const fB = tB > 0 ? 1000 / tB : 0;
+                const tB = (pair.b.T_ms > 0) ? Number(pair.b.T_ms) : calcPeriodMs(dtB, nB);
+                const fB = (pair.b.f_Hz > 0) ? Number(pair.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
 
                 const hasDistinctImgs = Boolean(pair.a.imageBase64 && pair.b.imageBase64 && pair.a.imageBase64 !== pair.b.imageBase64);
                 const sharedImg = pair.a.imageBase64 || pair.b.imageBase64 || null;
@@ -4598,8 +4615,8 @@
             oscRows1.forEach((row, idx) => {
                 const N = normalizeCycles(row.soChuKi, 1);
                 const dt = Number(row.deltaT_ms) || 0;
-                const T = dt > 0 ? dt / N : 0;
-                const f = T > 0 ? 1000 / T : 0;
+                const T = (row.T_ms > 0) ? Number(row.T_ms) : calcPeriodMs(dt, N);
+                const f = (row.f_Hz > 0) ? Number(row.f_Hz) : (T > 0 ? 1000 / T : 0);
                 if (T > 0) listT.push(T);
                 if (f > 0) listF.push(f);
 
@@ -4636,6 +4653,8 @@
             const n = parseFloat(String(val || "").replace(",", ".").trim());
             if (!isNaN(n) && (k === "soChuKi" ? n > 0 : n >= 0)) {
                 oscRows1[i][k] = k === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
+                oscRows1[i].T_ms = null;
+                oscRows1[i].f_Hz = null;
             } else {
                 if (cellEl && prevVal !== undefined) {
                     cellEl.textContent = k === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
@@ -4679,13 +4698,13 @@
             oscRows2.forEach((pair, idx) => {
                 const nA = normalizeCycles(pair.a.soChuKi, 1);
                 const dtA = Number(pair.a.deltaT_ms) || 0;
-                const tA = dtA > 0 ? dtA / nA : 0;
-                const fA = tA > 0 ? 1000 / tA : 0;
+                const tA = (pair.a.T_ms > 0) ? Number(pair.a.T_ms) : calcPeriodMs(dtA, nA);
+                const fA = (pair.a.f_Hz > 0) ? Number(pair.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
 
                 const nB = normalizeCycles(pair.b.soChuKi, 1);
                 const dtB = Number(pair.b.deltaT_ms) || 0;
-                const tB = dtB > 0 ? dtB / nB : 0;
-                const fB = tB > 0 ? 1000 / tB : 0;
+                const tB = (pair.b.T_ms > 0) ? Number(pair.b.T_ms) : calcPeriodMs(dtB, nB);
+                const fB = (pair.b.f_Hz > 0) ? Number(pair.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
 
                 if (tA > 0) listTA.push(tA);
                 if (fA > 0) listFA.push(fA);
@@ -4747,6 +4766,8 @@
             const n = parseFloat(String(val || "").replace(",", ".").trim());
             if (!isNaN(n) && (field === "soChuKi" ? n > 0 : n >= 0)) {
                 oscRows2[i][chKey][field] = field === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
+                oscRows2[i][chKey].T_ms = null;
+                oscRows2[i][chKey].f_Hz = null;
             } else {
                 if (cellEl && prevVal !== undefined) {
                     cellEl.textContent = field === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
@@ -5240,8 +5261,8 @@
                 const validT = [], validF = [];
                 oscRows1.forEach((r, i) => {
                     const N = normalizeCycles(r.soChuKi, 1);
-                    const T = r.deltaT_ms / N;
-                    const f = T > 0 ? 1000 / T : 0;
+                    const T = (r.T_ms > 0) ? Number(r.T_ms) : calcPeriodMs(Number(r.deltaT_ms) || 0, N);
+                    const f = (r.f_Hz > 0) ? Number(r.f_Hz) : (T > 0 ? 1000 / T : 0);
                     if (T > 0) validT.push(T);
                     if (f > 0) validF.push(f);
                     targetRows.push([`Lần ${i + 1}`, "1 nguồn", N, Number(r.deltaT_ms).toFixed(2), T > 0 ? T.toFixed(2) : "—", f > 0 ? f.toFixed(1) : "—"]);
@@ -5255,12 +5276,12 @@
                 targetRows.push(["PHẦN I (I.4): ĐO CHU KÌ VÀ TẦN SỐ - 2 NGUỒN"], ["Lần đo", "Nguồn / Kênh", "Số chu kì N", "Δt (ms)", "Chu kì T (ms)", "Tần số f (Hz)", "Độ lệch Δf (Hz)"]);
                 oscRows2.forEach((p, i) => {
                     const nA = normalizeCycles(p.a.soChuKi, 1);
-                    const tA = p.a.deltaT_ms > 0 ? p.a.deltaT_ms / nA : 0;
-                    const fA = tA > 0 ? 1000 / tA : 0;
+                    const tA = (p.a.T_ms > 0) ? Number(p.a.T_ms) : calcPeriodMs(Number(p.a.deltaT_ms) || 0, nA);
+                    const fA = (p.a.f_Hz > 0) ? Number(p.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
 
                     const nB = normalizeCycles(p.b.soChuKi, 1);
-                    const tB = p.b.deltaT_ms > 0 ? p.b.deltaT_ms / nB : 0;
-                    const fB = tB > 0 ? 1000 / tB : 0;
+                    const tB = (p.b.T_ms > 0) ? Number(p.b.T_ms) : calcPeriodMs(Number(p.b.deltaT_ms) || 0, nB);
+                    const fB = (p.b.f_Hz > 0) ? Number(p.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
 
                     const diffStr = (fA > 0 && fB > 0) ? Math.abs(fA - fB).toFixed(1) : "—";
                     targetRows.push([`Lần ${i + 1}`, "Nguồn 1 (Kênh A)", nA, Number(p.a.deltaT_ms).toFixed(2), tA > 0 ? tA.toFixed(2) : "—", fA > 0 ? fA.toFixed(1) : "—", diffStr]);
