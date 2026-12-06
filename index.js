@@ -7393,7 +7393,7 @@ async function checkAppVersion() {
                 const winInfo = getVisibleChannelAWindow();
                 const res = winInfo ? calculateFromGraphClicks(manualPoints[0], manualPoints[1], winInfo) : null;
                 if (res && res.dt_ms > 0 && res.T_ms > 0) {
-                    const N = Math.max(1, Math.round(res.dt_ms / res.T_ms));
+                    const N = Math.max(0.01, Number((res.dt_ms / res.T_ms).toFixed(2)));
                     entry = { kenh: "", soChuKi: N, deltaT_ms: Number(res.dt_ms.toFixed(2)), imageBase64: snapImg };
                 }
             }
@@ -7402,7 +7402,7 @@ async function checkAppVersion() {
                 if (typeof computeFrozenAutoFrequency === "function") fHz = computeFrozenAutoFrequency();
                 if ((!fHz || fHz <= 0) && typeof detectedFrequency === "number" && detectedFrequency > 0) fHz = detectedFrequency;
                 if (fHz > 0) {
-                    const N = Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fHz));
+                    const N = Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fHz).toFixed(2)));
                     const dtMs = Number(((N * 1000) / fHz).toFixed(2));
                     entry = { kenh: "", soChuKi: N, deltaT_ms: dtMs, imageBase64: snapImg };
                 }
@@ -7431,7 +7431,7 @@ async function checkAppVersion() {
                     const winA = getVisibleChannelWindow("A");
                     const resA = winA ? calculateFromGraphClicks(twoSourcePoints.A[0], twoSourcePoints.A[1], winA, "A") : null;
                     if (resA && resA.dt_ms > 0 && resA.T_ms > 0) {
-                        const nA = Math.max(1, Math.round(resA.dt_ms / resA.T_ms));
+                        const nA = Math.max(0.01, Number((resA.dt_ms / resA.T_ms).toFixed(2)));
                         entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), imageBase64: snapImg };
                     }
                 }
@@ -7440,18 +7440,18 @@ async function checkAppVersion() {
                     const winB = getVisibleChannelWindow("B");
                     const resB = winB ? calculateFromGraphClicks(twoSourcePoints.B[0], twoSourcePoints.B[1], winB, "B") : null;
                     if (resB && resB.dt_ms > 0 && resB.T_ms > 0) {
-                        const nB = Math.max(1, Math.round(resB.dt_ms / resB.T_ms));
+                        const nB = Math.max(0.01, Number((resB.dt_ms / resB.T_ms).toFixed(2)));
                         entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), imageBase64: snapImg };
                     }
                 }
                 if (!entryA) {
                     const fA = (typeof currentCalcFreqA === "number" && currentCalcFreqA > 0) ? currentCalcFreqA : (computeFrozenChannelFrequency('A') || 0);
-                    const nA = fA > 0 ? Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fA)) : 1;
+                    const nA = fA > 0 ? Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fA).toFixed(2))) : 1;
                     entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: fA > 0 ? Number(((nA * 1000) / fA).toFixed(2)) : 0, imageBase64: snapImg };
                 }
                 if (!entryB) {
                     const fB = (typeof currentCalcFreqB === "number" && currentCalcFreqB > 0) ? currentCalcFreqB : (computeFrozenChannelFrequency('B') || 0);
-                    const nB = fB > 0 ? Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fB)) : 1;
+                    const nB = fB > 0 ? Math.max(0.01, Number(((totalTimeOnScreen || 0.02) * fB).toFixed(2))) : 1;
                     entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: fB > 0 ? Number(((nB * 1000) / fB).toFixed(2)) : 0, imageBase64: snapImg };
                 }
                 entryA.kenh = "Kênh A";
