@@ -2018,8 +2018,3 @@ canvas {
         height: auto;
     }
 }
-.ap-menu-item:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    color: #94a3b8;
-}
