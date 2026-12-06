@@ -1034,7 +1034,7 @@ async function checkAppVersion() {
 
     // Bộ lọc làm mượt pha không giữ nguyên hình dạng thực (Zero-Phase Fidelity Filter)
     // Giữ trọn hình dạng sóng & độ lệch nền thực tế trên màn hình chính, chỉ khử nhiễu răng cưa siêu cao tần
-    function zeroPhaseSmoothSignal(rawArr, fHz, fs) {
+    function zeroPhaseSmoothSignal(rawArr, fHz, fs, customRadius = 0, passes = 2) {
         const N = rawArr.length;
         const clean = new Float32Array(N);
         if (N === 0) return clean;
@@ -1042,12 +1042,12 @@ async function checkAppVersion() {
         if (N < 12) return clean;
 
         // Dùng bán kính nhỏ đồng bộ với màn hình dao động ký chính để u(t) bám sát 100% đường sóng thực
-        const radius = Math.max(2, Math.min(4, Math.round(N / 180)));
+        const radius = (customRadius > 0) ? customRadius : Math.max(2, Math.min(4, Math.round(N / 180)));
 
         // Lọc trung bình trượt đối xứng 2 lượt với ngoại suy tuyến tính tại biên (không làm méo 2 đầu khung hình)
         let bufA = new Float32Array(clean);
         let bufB = new Float32Array(N);
-        for (let pass = 0; pass < 2; pass++) {
+        for (let pass = 0; pass < passes; pass++) {
             for (let i = 0; i < N; i++) {
                 let sum = 0;
                 let cnt = 0;
@@ -1149,10 +1149,12 @@ async function checkAppVersion() {
 
         // Lọc thông thấp pha không để loại bỏ nhiễu cao tần & họa âm bậc cao trước khi lấy đạo hàm
         const uArr = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate);
+        const derivRadius = Math.max(3, Math.min(12, Math.round(sampleRate / (Math.max(50, fHz) * 18))));
+        const uForDeriv = zeroPhaseSmoothSignal(rawSlice, fHz, sampleRate, derivRadius, 3);
 
         // Tính đạo hàm bậc 1: v(t) = du/dt và đạo hàm bậc 2: a(t) = d²u/dt² bằng sai phân bậc 4
         const dt = 1.0 / sampleRate;
-        const vArr = computeCentralDerivative4th(uArr, dt);
+        const vArr = computeCentralDerivative4th(uForDeriv, dt);
         const aArr = computeCentralDerivative4th(vArr, dt);
 
         // Tính biên độ cực đại trong vùng lõi (bỏ 3% mép biên để tránh bất kỳ sai số biên nào)
@@ -1186,7 +1188,9 @@ async function checkAppVersion() {
                 if (!fHzB || fHzB <= 0) fHzB = fHz;
                 const omegaB = 2 * Math.PI * fHzB;
                 const uArrB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate);
-                const vArrB = computeCentralDerivative4th(uArrB, dt);
+                const derivRadiusB = Math.max(3, Math.min(12, Math.round(sampleRate / (Math.max(50, fHzB) * 18))));
+                const uForDerivB = zeroPhaseSmoothSignal(rawB, fHzB, sampleRate, derivRadiusB, 3);
+                const vArrB = computeCentralDerivative4th(uForDerivB, dt);
                 const aArrB = computeCentralDerivative4th(vArrB, dt);
                 const marginB = Math.min(Math.floor(Nb * 0.03), Math.max(2, Math.floor(sampleRate / (4 * fHzB))));
                 const iStartB = Math.min(marginB, Math.floor(Nb / 4));
@@ -1385,8 +1389,8 @@ async function checkAppVersion() {
         // 3. Đồ thị a-t (Màu Đỏ)
         if (showA) plotNormalizedCurve(aArr, maxA, '#dc2626', 2.3);
 
-        // Chú thích trực tiếp trên góc phải đồ thị
-        let labelY = 12;
+        // Chú thích trực tiếp trên góc phải đồ thị (đặt dưới nút Xuất ảnh đồ thị)
+        let labelY = 48;
         drawLabelWithPill(ctx, 'u(t) — Xanh dương (Li độ)', cw - 12, labelY, 'right', 'top', '#1d4ed8');
         labelY += 22;
         if (showV) {
@@ -1505,6 +1509,20 @@ async function checkAppVersion() {
         drawFrame();
     }
     window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+        const oscWrapEl = document.getElementById('oscilloscopeWrapper');
+        if (oscWrapEl) {
+            let resizeRaf = 0;
+            const oscRo = new ResizeObserver(() => {
+                if (resizeRaf) cancelAnimationFrame(resizeRaf);
+                resizeRaf = requestAnimationFrame(() => {
+                    resizeRaf = 0;
+                    resizeCanvas();
+                });
+            });
+            oscRo.observe(oscWrapEl);
+        }
+    }
 
     function getRecordedTimeBounds() {
         const sr = sampleRate || 48000;
@@ -6817,7 +6835,7 @@ async function checkAppVersion() {
   "use strict";
 
   const DEFAULT_CONFIG = {
-    buttonText: "Xuất ảnh đồ thị",
+    buttonText: "📷 Xuất ảnh đồ thị",
     filePrefix: "DoThi_DoAm",
     addTimestampWatermark: true, // Ghi nhỏ ngày giờ chụp ở góc dưới phải ảnh xuất
     minWidth: 140,               // Bỏ qua các canvas icon nhỏ

@@ -4,8 +4,7 @@ const CORE_ASSETS = [
   './index.html',
   './index.js',
   './style.css',
-  './report.html',
-  './graph-snapshot.js'
+  './report.html'
 ];
 const OPTIONAL_ASSETS = [
   './manifest.json',
