@@ -7421,7 +7421,14 @@ async function checkAppVersion() {
                 if (res && res.dt_ms > 0 && res.T_ms > 0) {
                     const rawN = (res.nCycles && res.nCycles > 0) ? res.nCycles : (res.dt_ms / res.T_ms);
                     const N = Math.max(0.01, Number(rawN.toFixed(2)));
-                    entry = { kenh: "", soChuKi: N, deltaT_ms: Number(res.dt_ms.toFixed(2)), imageBase64: snapImg };
+                    entry = {
+                        kenh: "",
+                        soChuKi: N,
+                        deltaT_ms: Number(res.dt_ms.toFixed(2)),
+                        T_ms: Number(res.T_ms.toFixed(2)),
+                        f_Hz: Number(res.f_Hz.toFixed(2)),
+                        imageBase64: snapImg
+                    };
                 }
             }
             if (!entry) {
@@ -7431,7 +7438,14 @@ async function checkAppVersion() {
                 if (fHz > 0) {
                     const N = Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fHz));
                     const dtMs = Number(((N * 1000) / fHz).toFixed(2));
-                    entry = { kenh: "", soChuKi: N, deltaT_ms: dtMs, imageBase64: snapImg };
+                    entry = {
+                        kenh: "",
+                        soChuKi: N,
+                        deltaT_ms: dtMs,
+                        T_ms: Number((1000 / fHz).toFixed(2)),
+                        f_Hz: Number(fHz.toFixed(2)),
+                        imageBase64: snapImg
+                    };
                 }
             }
             if (!entry) {
@@ -7460,7 +7474,7 @@ async function checkAppVersion() {
                     if (resA && resA.dt_ms > 0 && resA.T_ms > 0) {
                         const rawNA = (resA.nCycles && resA.nCycles > 0) ? resA.nCycles : (resA.dt_ms / resA.T_ms);
                         const nA = Math.max(0.01, Number(rawNA.toFixed(2)));
-                        entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), imageBase64: snapImg };
+                        entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: Number(resA.dt_ms.toFixed(2)), T_ms: Number(resA.T_ms.toFixed(2)), f_Hz: Number(resA.f_Hz.toFixed(2)), imageBase64: snapImg };
                     }
                 }
                 if (typeof twoSourcePoints !== "undefined" && Array.isArray(twoSourcePoints.B) && twoSourcePoints.B.length === 2 &&
@@ -7470,18 +7484,18 @@ async function checkAppVersion() {
                     if (resB && resB.dt_ms > 0 && resB.T_ms > 0) {
                         const rawNB = (resB.nCycles && resB.nCycles > 0) ? resB.nCycles : (resB.dt_ms / resB.T_ms);
                         const nB = Math.max(0.01, Number(rawNB.toFixed(2)));
-                        entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), imageBase64: snapImg };
+                        entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: Number(resB.dt_ms.toFixed(2)), T_ms: Number(resB.T_ms.toFixed(2)), f_Hz: Number(resB.f_Hz.toFixed(2)), imageBase64: snapImg };
                     }
                 }
                 if (!entryA) {
                     const fA = (typeof currentCalcFreqA === "number" && currentCalcFreqA > 0) ? currentCalcFreqA : (computeFrozenChannelFrequency('A') || 0);
                     const nA = fA > 0 ? Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fA)) : 1;
-                    entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: fA > 0 ? Number(((nA * 1000) / fA).toFixed(2)) : 0, imageBase64: snapImg };
+                    entryA = { kenh: "Kênh A", soChuKi: nA, deltaT_ms: fA > 0 ? Number(((nA * 1000) / fA).toFixed(2)) : 0, T_ms: fA > 0 ? Number((1000 / fA).toFixed(2)) : 0, f_Hz: fA > 0 ? Number(fA.toFixed(2)) : 0, imageBase64: snapImg };
                 }
                 if (!entryB) {
                     const fB = (typeof currentCalcFreqB === "number" && currentCalcFreqB > 0) ? currentCalcFreqB : (computeFrozenChannelFrequency('B') || 0);
                     const nB = fB > 0 ? Math.max(1, Math.round((totalTimeOnScreen || 0.02) * fB)) : 1;
-                    entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: fB > 0 ? Number(((nB * 1000) / fB).toFixed(2)) : 0, imageBase64: snapImg };
+                    entryB = { kenh: "Kênh B", soChuKi: nB, deltaT_ms: fB > 0 ? Number(((nB * 1000) / fB).toFixed(2)) : 0, T_ms: fB > 0 ? Number((1000 / fB).toFixed(2)) : 0, f_Hz: fB > 0 ? Number(fB.toFixed(2)) : 0, imageBase64: snapImg };
                 }
                 entryA.kenh = "Kênh A";
                 entryB.kenh = "Kênh B";

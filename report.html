@@ -2252,6 +2252,8 @@
                             kenh: kenhLabel,
                             soChuKi: cyclesVal > 0 ? cyclesVal : 1,
                             deltaT_ms: Math.max(0, dtVal),
+                            T_ms: Math.max(0, normalizeNumber(rawOsc.T_ms, 0)),
+                            f_Hz: Math.max(0, normalizeNumber(rawOsc.f_Hz, 0)),
                             imageBase64: oscImg
                         });
                     }
@@ -2271,6 +2273,8 @@
                         kenh: "Kênh B",
                         soChuKi: cycB > 0 ? cycB : 1,
                         deltaT_ms: Math.max(0, dtB),
+                        T_ms: Math.max(0, normalizeNumber(extraChB.T_ms, 0)),
+                        f_Hz: Math.max(0, normalizeNumber(extraChB.f_Hz, 0)),
                         imageBase64: imgB
                     });
                 }
@@ -2694,6 +2698,8 @@
                 kenh: allowChannelTag ? normalizeChannelTag(r) : "",
                 soChuKi: Math.max(0.01, Number(normalizeNumber(r?.soChuKi, 1).toFixed(2))),
                 deltaT_ms: Math.max(0, normalizeNumber(r?.deltaT_ms, 0)),
+                T_ms: Math.max(0, normalizeNumber(r?.T_ms, 0)),
+                f_Hz: Math.max(0, normalizeNumber(r?.f_Hz, 0)),
                 imageBase64: r?.imageBase64 || r?.anhBase64 || null
             };
         }
@@ -3408,8 +3414,8 @@
                 const hasReal = Boolean(row.imageBase64);
                 const N = Math.max(0.01, Number(row.soChuKi) || 1);
                 const dt = Number(row.deltaT_ms) || 0;
-                const T = dt > 0 ? dt / N : 0;
-                const f = T > 0 ? 1000 / T : 0;
+                const T = (Number(row.T_ms) > 0) ? Number(row.T_ms) : (dt > 0 ? dt / N : 0);
+                const f = (Number(row.f_Hz) > 0) ? Number(row.f_Hz) : (T > 0 ? 1000 / T : 0);
                 const chSuffix = (dualSourceMode && row.kenh) ? ` – ${row.kenh}` : "";
 
                 const card = document.createElement("div");
@@ -4630,6 +4636,8 @@
             const n = parseFloat(String(val || "").replace(",", ".").trim());
             if (!isNaN(n) && n >= 0) {
                 oscRows1[i][k] = k === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
+                oscRows1[i].T_ms = 0;
+                oscRows1[i].f_Hz = 0;
             } else {
                 if (cellEl && prevVal !== undefined) {
                     cellEl.textContent = k === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
@@ -4673,13 +4681,13 @@
             oscRows2.forEach((pair, idx) => {
                 const nA = Number(pair.a.soChuKi) > 0 ? Number(Number(pair.a.soChuKi).toFixed(2)) : 1;
                 const dtA = Number(pair.a.deltaT_ms) || 0;
-                const tA = dtA > 0 ? dtA / nA : 0;
-                const fA = tA > 0 ? 1000 / tA : 0;
+                const tA = (Number(pair.a.T_ms) > 0) ? Number(pair.a.T_ms) : (dtA > 0 ? dtA / nA : 0);
+                const fA = (Number(pair.a.f_Hz) > 0) ? Number(pair.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
 
                 const nB = Number(pair.b.soChuKi) > 0 ? Number(Number(pair.b.soChuKi).toFixed(2)) : 1;
                 const dtB = Number(pair.b.deltaT_ms) || 0;
-                const tB = dtB > 0 ? dtB / nB : 0;
-                const fB = tB > 0 ? 1000 / tB : 0;
+                const tB = (Number(pair.b.T_ms) > 0) ? Number(pair.b.T_ms) : (dtB > 0 ? dtB / nB : 0);
+                const fB = (Number(pair.b.f_Hz) > 0) ? Number(pair.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
 
                 if (tA > 0) listTA.push(tA);
                 if (fA > 0) listFA.push(fA);
@@ -4741,6 +4749,8 @@
             const n = parseFloat(String(val || "").replace(",", ".").trim());
             if (!isNaN(n) && n >= 0) {
                 oscRows2[i][chKey][field] = field === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
+                oscRows2[i][chKey].T_ms = 0;
+                oscRows2[i][chKey].f_Hz = 0;
             } else {
                 if (cellEl && prevVal !== undefined) {
                     cellEl.textContent = field === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
