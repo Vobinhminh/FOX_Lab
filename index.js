@@ -130,6 +130,7 @@ async function checkAppVersion() {
     let audioCtx, sampleRate = 48000, isPaused = true, isContinuousMode = false, stopTimer;
     let isDemoMode = true; let demoChatCount = 0; const MAX_DEMO_CHAT = 5;
     let isManualAnalysisMode = false;
+    let showManualResultHud = false;
     let manualPoints = []; // [{ absIdx, y }] - Dành riêng cho 1 nguồn tự dừng
     let isTwoSourceGraphAnalysisMode = false;
     let twoSourcePoints = { A: [], B: [] }; // { A: [{ absIdx, y }, ...], B: [{ absIdx, y }, ...] } - 4 điểm (2 điểm/đồ thị) cho 2 nguồn tự dừng
@@ -742,6 +743,7 @@ async function checkAppVersion() {
             safeStopAndResetBuffersOnModeSwitch("Đã đổi chế độ đo — Bấm <span class='info-badge'>Đo / Dừng</span> để bắt đầu lượt đo mới.");
             drawFrame(true);
         }
+        updateToolbarButtonsVisibility();
         updateAnalysisButtonState();
         updateManualAnalysisButtonState();
         updateReportSyncButtonsVisibility();
@@ -861,8 +863,27 @@ async function checkAppVersion() {
         }
     }
 
+    function setManualResultTriggerVisible(visible) {
+        const btn = document.getElementById('manualResultTriggerBtn');
+        if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
+    }
+
+    function revealManualResultHud() {
+        showManualResultHud = true;
+        setManualResultTriggerVisible(false);
+        if (isTwoSourceGraphAnalysisMode) {
+            const winA = getVisibleChannelWindow('A');
+            const winB = getVisibleChannelWindow('B');
+            if (winA && winB) updateTwoSourceGraphAnalysisDisplay(winA, winB);
+        } else if (isManualAnalysisMode) {
+            updateManualAnalysisDisplay();
+        }
+    }
+    window.revealManualResultHud = revealManualResultHud;
+
     function resetManualAnalysisState() {
         isManualAnalysisMode = false;
+        showManualResultHud = false;
         manualPoints = [];
         isTwoSourceGraphAnalysisMode = false;
         twoSourcePoints = { A: [], B: [] };
@@ -872,12 +893,17 @@ async function checkAppVersion() {
             btnSignalProcessing.textContent = "Xử lý tín hiệu đo ▾";
             btnSignalProcessing.className = "btn-purple";
         }
+        setManualResultTriggerVisible(false);
         closeManualHud();
     }
 
     function closeManualHud() {
+        showManualResultHud = false;
         const hud = document.getElementById('manualAnalysisHud');
         if (hud) hud.style.display = 'none';
+        const hasReadyPoints = (isManualAnalysisMode && manualPoints.length === 2) ||
+            (isTwoSourceGraphAnalysisMode && Array.isArray(twoSourcePoints.A) && twoSourcePoints.A.length === 2 && Array.isArray(twoSourcePoints.B) && twoSourcePoints.B.length === 2);
+        setManualResultTriggerVisible(hasReadyPoints);
     }
 
     if (btnSignalProcessing && analysisPointDropdown) {
@@ -917,7 +943,9 @@ async function checkAppVersion() {
             }
             analysisPointDropdown.classList.remove('open');
             isManualAnalysisMode = true;
+            showManualResultHud = false;
             manualPoints = [];
+            setManualResultTriggerVisible(false);
             closeManualHud();
             if (btnSignalProcessing) {
                 btnSignalProcessing.textContent = "Đang chọn điểm (Thoát)";
@@ -1424,15 +1452,16 @@ async function checkAppVersion() {
 
     function updateToolbarButtonsVisibility() {
         const isOsc = (getDisplayMode() === 'oscilloscope');
+        const isContinuous = isContinuousMode || (modeSelect && modeSelect.value === 'continuous');
         const btnOscCalib = document.getElementById('btnOscCalib');
         if (btnOscCalib) {
-            btnOscCalib.style.display = isOsc ? 'flex' : 'none';
+            btnOscCalib.style.display = (isOsc && isContinuous) ? 'inline-block' : 'none';
             btnOscCalib.textContent = (typeof oscAutoLiveEnabled !== 'undefined' && oscAutoLiveEnabled)
                 ? 'Hiệu chỉnh biên độ (Tự động)'
                 : 'Hiệu chỉnh biên độ';
         }
         if (btnCalib) {
-            btnCalib.style.display = isOsc ? 'none' : 'flex';
+            btnCalib.style.display = (!isOsc && isContinuous) ? 'inline-block' : 'none';
             btnCalib.textContent = 'Hiệu chuẩn';
         }
         updateManualAnalysisButtonState();
@@ -1938,6 +1967,7 @@ async function checkAppVersion() {
         drawFrame();
 
         if (!res) {
+            setManualResultTriggerVisible(false);
             infoMessageText.innerHTML = "Hai điểm quá gần nhau hoặc biên độ sóng quá nhỏ. Hãy chọn 2 điểm cách xa nhau hơn!";
             infoMessageText.style.color = "#dc2626";
             return;
@@ -1950,16 +1980,23 @@ async function checkAppVersion() {
         const autoT_ms = autoFreq > 0 ? (1000.0 / autoFreq) : 0;
         const relErrorPct = (autoFreq > 0) ? (Math.abs(dispF_Hz - autoFreq) / autoFreq) * 100.0 : null;
 
-        let summaryHtml = `Đo 2 điểm: <span class="info-badge">N = ${nCycles}</span> | ` +
-            `<span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
-            `<span class="info-badge">T = ${dispT_ms.toFixed(2)} ms</span> | ` +
-            `<span class="info-badge">f = ${dispF_Hz.toFixed(1)} Hz</span> | ` +
-            `<span class="info-badge">Δφ = ${res.deltaPhiDeg.toFixed(1)}°</span>`;
-        if (autoFreq > 0) {
-            summaryHtml += ` &nbsp;⇔&nbsp; Tự động: <span class="channel-tag-a">f<sub>auto</sub> = ${autoFreq.toFixed(1)} Hz</span> (Sai lệch: <b>${relErrorPct.toFixed(2)}%</b>)`;
+        if (!showManualResultHud) {
+            infoMessageText.innerHTML = `Đã chọn xong 2 điểm <span class='info-badge'>P₁, P₂</span> — Bấm nút <b>Kết quả</b> ở góc dưới trái để xem bảng số liệu.`;
+            infoMessageText.style.color = "#0284c7";
+            setManualResultTriggerVisible(true);
+        } else {
+            let summaryHtml = `Đo 2 điểm: <span class="info-badge">N = ${nCycles}</span> | ` +
+                `<span class="info-badge">Δt = ${res.dt_ms.toFixed(2)} ms</span> | ` +
+                `<span class="info-badge">T = ${dispT_ms.toFixed(2)} ms</span> | ` +
+                `<span class="info-badge">f = ${dispF_Hz.toFixed(1)} Hz</span> | ` +
+                `<span class="info-badge">Δφ = ${res.deltaPhiDeg.toFixed(1)}°</span>`;
+            if (autoFreq > 0) {
+                summaryHtml += ` &nbsp;⇔&nbsp; Tự động: <span class="channel-tag-a">f<sub>auto</sub> = ${autoFreq.toFixed(1)} Hz</span> (Sai lệch: <b>${relErrorPct.toFixed(2)}%</b>)`;
+            }
+            infoMessageText.innerHTML = summaryHtml;
+            infoMessageText.style.color = "#0f172a";
+            setManualResultTriggerVisible(false);
         }
-        infoMessageText.innerHTML = summaryHtml;
-        infoMessageText.style.color = "#0f172a";
 
         const hud = document.getElementById('manualAnalysisHud');
         const hudBody = document.getElementById('manualAnalysisHudBody');
@@ -1981,7 +2018,7 @@ async function checkAppVersion() {
                     ${!(isContinuousMode || (modeSelect && modeSelect.value === 'continuous')) ? `<button type="button" onclick="syncFeatureToReport('osc')" style="background:#059669; color:#ffffff; border:none; border-radius:4px; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;" title="Đồng bộ kết quả phân tích đồ thị này sang Phần I báo cáo"> Đồng bộ báo cáo</button>` : ''}
                 </div>
             `;
-            hud.style.display = 'block';
+            hud.style.display = showManualResultHud ? 'block' : 'none';
         }
     }
 
@@ -2067,8 +2104,10 @@ async function checkAppVersion() {
         }
         isTwoSourceGraphAnalysisMode = true;
         isManualAnalysisMode = false;
+        showManualResultHud = false;
         manualPoints = [];
         draggingTwoSourcePoint = null;
+        setManualResultTriggerVisible(false);
         if (btnSignalProcessing) {
             btnSignalProcessing.textContent = "Đang phân tích 4 điểm (Thoát)";
             btnSignalProcessing.className = "btn-orange";
@@ -2109,25 +2148,32 @@ async function checkAppVersion() {
         if (statusPrompt) {
             infoMessageText.innerHTML = statusPrompt;
             infoMessageText.style.color = "#7c3aed";
+            setManualResultTriggerVisible(false);
         } else if (!hasAllFourPoints) {
             const nextHint = countA < 2
                 ? `Chọn điểm thứ ${countA + 1}/2 trên Đồ thị 1 (Kênh A)`
                 : `Đã đủ 2 điểm Kênh A; chọn điểm thứ ${countB + 1}/2 trên Đồ thị 2 (Kênh B)`;
             infoMessageText.innerHTML =
-                `Đã chọn <b>${totalPicked}/4 điểm</b> (Kênh A: ${Math.min(2, countA)}/2, Kênh B: ${Math.min(2, countB)}/2) — ${nextHint}. Bảng kết quả hiển thị sau khi chọn xong 4 điểm.`;
+                `Đã chọn <b>${totalPicked}/4 điểm</b> (Kênh A: ${Math.min(2, countA)}/2, Kênh B: ${Math.min(2, countB)}/2) — ${nextHint}.`;
             infoMessageText.style.color = "#7c3aed";
+            setManualResultTriggerVisible(false);
+        } else if (!showManualResultHud) {
+            infoMessageText.innerHTML = `Đã chọn đủ <b>4/4 điểm</b> — Bấm nút <b>Kết quả</b> ở góc dưới trái để xem bảng số liệu.`;
+            infoMessageText.style.color = "#0284c7";
+            setManualResultTriggerVisible(true);
         } else {
             infoMessageText.innerHTML =
                 `Đã chọn đủ 4/4 điểm: ` +
                 `<span class="channel-tag-a">Kênh A: T<sub>A</sub>=${dispTA_ms > 0 ? dispTA_ms.toFixed(2) + 'ms' : '--'} (${dispFA > 0 ? dispFA.toFixed(1) + 'Hz' : '--'})</span> | ` +
                 `<span class="channel-tag-b">Kênh B: T<sub>B</sub>=${dispTB_ms > 0 ? dispTB_ms.toFixed(2) + 'ms' : '--'} (${dispFB > 0 ? dispFB.toFixed(1) + 'Hz' : '--'})</span>`;
             infoMessageText.style.color = "#0f172a";
+            setManualResultTriggerVisible(false);
         }
 
         const hud = document.getElementById('manualAnalysisHud');
         const hudBody = document.getElementById('manualAnalysisHudBody');
         if (hud && hudBody) {
-            if (!hasAllFourPoints) {
+            if (!hasAllFourPoints || !showManualResultHud) {
                 hud.style.display = 'none';
             } else {
                 const hudTitle = hud.querySelector('.ma-header span');

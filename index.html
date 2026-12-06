@@ -172,13 +172,13 @@
                         <button type="button" class="ap-menu-item" id="optTwoSourceOverlay" style="display: none;">Ghép sóng (Độ lệch pha Δφ)</button>
                         <button type="button" class="ap-menu-item" id="optTwoSourceSum" style="display: none;">Tổng hợp sóng (u = uA + uB)</button>
                         <button type="button" class="ap-menu-item" id="btnAnalysis" disabled>Phân tích FFT</button>
-                        <button type="button" class="ap-menu-item" id="btnOscCalib" style="display: none;" onclick="openOscCalibModal(); closeSignalProcessingMenu();">Hiệu chỉnh biên độ</button>
-                        <button type="button" class="ap-menu-item" id="btnCalib" style="display: none;">Hiệu chuẩn</button>
                         <button type="button" class="ap-menu-item" id="btnExportReport" onclick="navigateToStandaloneReport(); closeSignalProcessingMenu();"
                             title="Mở trang phiếu báo cáo thí nghiệm A4 (report.html)">Xuất báo cáo</button>
                     </div>
                 </div>
                 <button id="resetButton" class="btn-orange">Làm mới</button>
+                <button id="btnOscCalib" class="btn-orange" style="display: none;" onclick="openOscCalibModal()">Hiệu chỉnh biên độ</button>
+                <button id="btnCalib" class="btn-orange" style="display: none;">Hiệu chuẩn</button>
                 <button id="fullscreenButton" class="btn-slate" onclick="toggleFullScreen()">Mở rộng</button>
             </div>
 
@@ -214,6 +214,10 @@
 
     <div id="oscilloscopeWrapper">
         <canvas id="oscilloscope"></canvas>
+        <button type="button" id="manualResultTriggerBtn" class="btn-blue" onclick="revealManualResultHud()"
+            style="display:none; position:absolute; bottom:14px; left:14px; z-index:65; padding:7px 14px; font-size:12.5px; font-weight:700; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,0.28);">
+            Kết quả
+        </button>
         <div id="manualAnalysisHud">
             <div class="ma-header">
                 <span>KẾT QUẢ PHÂN TÍCH 2 ĐIỂM &amp; ĐỐI CHIẾU TỰ ĐỘNG</span>
