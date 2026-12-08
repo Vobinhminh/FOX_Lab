@@ -122,8 +122,9 @@ async function checkAppVersion() {
         });
     }
 
-    let micCalibOffsetA = parseFloat(localStorage.getItem('fox_mic_calib_offset_a') || '0.0');
-    let micCalibOffsetB = parseFloat(localStorage.getItem('fox_mic_calib_offset_b') || '0.0');
+    let micCalibOffsetA = 0.0;
+    let micCalibOffsetB = 0.0;
+    try { localStorage.removeItem('fox_mic_calib_offset_a'); localStorage.removeItem('fox_mic_calib_offset_b'); } catch (e) {}
     let oscAmpGainA = parseFloat(localStorage.getItem('fox_osc_amp_gain_a') || '1.0');
     let oscAmpGainB = parseFloat(localStorage.getItem('fox_osc_amp_gain_b') || '1.0');
     if (!Number.isFinite(oscAmpGainA) || oscAmpGainA <= 0) oscAmpGainA = 1.0;
@@ -604,8 +605,8 @@ async function checkAppVersion() {
             return;
         }
 
-        // 2. Dao động ký 2 nguồn + Tự dừng (Chế độ dừng): Gom vào nút "Phân tích đồ thị", ẩn nút "Xử lý nguồn âm"
-        if (displayMode !== 'dbMeter' && mode === '2' && surveyMode === 'auto') {
+        // 2. Dao động ký (1 nguồn & 2 nguồn) + Tự dừng: Gom vào nút "Phân tích đồ thị", ẩn nút btnAnalysis riêng lẻ
+        if (displayMode !== 'dbMeter' && surveyMode === 'auto') {
             btnAnalysis.style.display = 'none';
             btnAnalysis.disabled = true;
             return;
@@ -761,6 +762,7 @@ async function checkAppVersion() {
     const optPickTwoPoints = document.getElementById('optPickTwoPoints');
     const optKinematicsGraphs = document.getElementById('optKinematicsGraphs');
     const optTwoSourcePoints = document.getElementById('optTwoSourcePoints');
+    const optSingleFFT = document.getElementById('optSingleFFT');
     const optTwoSourceOverlay = document.getElementById('optTwoSourceOverlay');
     const optTwoSourceSum = document.getElementById('optTwoSourceSum');
 
@@ -768,6 +770,7 @@ async function checkAppVersion() {
         const isTwo = (mode === '2');
         if (optPickTwoPoints) optPickTwoPoints.style.display = isTwo ? 'none' : 'flex';
         if (optKinematicsGraphs) optKinematicsGraphs.style.display = isTwo ? 'none' : 'flex';
+        if (optSingleFFT) optSingleFFT.style.display = isTwo ? 'none' : 'flex';
         if (optTwoSourcePoints) optTwoSourcePoints.style.display = isTwo ? 'flex' : 'none';
         if (optTwoSourceOverlay) optTwoSourceOverlay.style.display = isTwo ? 'flex' : 'none';
         if (optTwoSourceSum) optTwoSourceSum.style.display = isTwo ? 'flex' : 'none';
@@ -873,13 +876,48 @@ async function checkAppVersion() {
             btnManualAnalysis.textContent = "Phân tích đồ thị ";
             btnManualAnalysis.className = "btn-purple";
         }
+        const btnManualRes = document.getElementById('btnManualResult');
+        if (btnManualRes) {
+            btnManualRes.style.display = 'none';
+            btnManualRes.textContent = 'Kết quả';
+            btnManualRes.className = 'btn-green';
+        }
+        window._manualHudUserOpened = false;
         closeManualHud();
     }
 
     function closeManualHud() {
         const hud = document.getElementById('manualAnalysisHud');
         if (hud) hud.style.display = 'none';
+        window._manualHudUserOpened = false;
+        const btnManualRes = document.getElementById('btnManualResult');
+        if (btnManualRes && btnManualRes.style.display !== 'none') {
+            btnManualRes.textContent = 'Kết quả';
+            btnManualRes.className = 'btn-green';
+        }
     }
+
+    window.toggleManualResultHud = function () {
+        const hud = document.getElementById('manualAnalysisHud');
+        const btnManualRes = document.getElementById('btnManualResult');
+        if (!hud) return;
+        const isShowing = (hud.style.display === 'block');
+        if (isShowing) {
+            hud.style.display = 'none';
+            window._manualHudUserOpened = false;
+            if (btnManualRes) {
+                btnManualRes.textContent = 'Kết quả';
+                btnManualRes.className = 'btn-green';
+            }
+        } else {
+            hud.style.display = 'block';
+            window._manualHudUserOpened = true;
+            if (btnManualRes) {
+                btnManualRes.textContent = 'Ẩn kết quả';
+                btnManualRes.className = 'btn-orange';
+            }
+        }
+    };
 
     if (btnManualAnalysis && analysisPointDropdown) {
         btnManualAnalysis.addEventListener('click', (e) => {
@@ -961,6 +999,19 @@ async function checkAppVersion() {
             e.stopPropagation();
             analysisPointDropdown.classList.remove('open');
             openKinematicsModal();
+        });
+    }
+
+    if (optSingleFFT) {
+        optSingleFFT.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isDemoMode) {
+                alert("Chức năng Phân tích Họa âm FFT chỉ dành cho bản Full.");
+                openLicenseModal();
+                return;
+            }
+            analysisPointDropdown.classList.remove('open');
+            openFFTModal();
         });
     }
 
@@ -1413,7 +1464,7 @@ async function checkAppVersion() {
         }
         if (btnCalib) {
             btnCalib.style.display = isOsc ? 'none' : 'inline-block';
-            btnCalib.textContent = 'Hiệu chuẩn';
+            btnCalib.textContent = 'Mốc chuẩn (r₀, L₀)';
         }
         updateManualAnalysisButtonState();
         if (typeof updateAnalysisButtonState === 'function') updateAnalysisButtonState();
@@ -1975,7 +2026,13 @@ async function checkAppVersion() {
                     ${!(isContinuousMode || (modeSelect && modeSelect.value === 'continuous')) ? `<button type="button" onclick="syncFeatureToReport('osc')" style="background:#059669; color:#ffffff; border:none; border-radius:4px; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;" title="Đồng bộ kết quả phân tích đồ thị này sang Phần I báo cáo"> Đồng bộ báo cáo</button>` : ''}
                 </div>
             `;
-            hud.style.display = 'block';
+            const btnManualRes = document.getElementById('btnManualResult');
+            if (btnManualRes) {
+                btnManualRes.style.display = 'inline-block';
+                btnManualRes.textContent = window._manualHudUserOpened ? 'Ẩn kết quả' : 'Kết quả';
+                btnManualRes.className = window._manualHudUserOpened ? 'btn-orange' : 'btn-green';
+            }
+            hud.style.display = window._manualHudUserOpened ? 'block' : 'none';
         }
     }
 
@@ -2136,7 +2193,13 @@ async function checkAppVersion() {
                         ${!(isContinuousMode || (modeSelect && modeSelect.value === 'continuous')) ? `<button type="button" onclick="syncFeatureToReport('twoSource')" style="background:#059669; color:#ffffff; border:none; border-radius:4px; padding:3px 9px; font-size:11px; font-weight:700; cursor:pointer;" title="Đồng bộ kết quả 2 nguồn sang báo cáo">Đồng bộ báo cáo</button>` : ''}
                     </div>
                 `;
-                hud.style.display = 'block';
+                const btnManualRes = document.getElementById('btnManualResult');
+                if (btnManualRes) {
+                    btnManualRes.style.display = 'inline-block';
+                    btnManualRes.textContent = window._manualHudUserOpened ? 'Ẩn kết quả' : 'Kết quả';
+                    btnManualRes.className = window._manualHudUserOpened ? 'btn-orange' : 'btn-green';
+                }
+                hud.style.display = window._manualHudUserOpened ? 'block' : 'none';
             }
         }
     }
@@ -2662,17 +2725,52 @@ async function checkAppVersion() {
         twoSourceCanvasElem.addEventListener('touchend', (e) => { if (e.touches.length < 2) tsTouchDist = 0; });
     }
 
-    function autoCorrelate(buffer, sampleRate) {
-        let SIZE = buffer.length, sumSq = 0; for (let i = 0; i < SIZE; i++) sumSq += buffer[i] * buffer[i];
-        let rootMeanSq = Math.sqrt(sumSq / SIZE); if (rootMeanSq < 0.02) return -1;
+    function autoCorrelate(buffer, sampleRate, minRms = 0.02, minCorrRatio = 0.3, minFreq = 45, maxFreq = 2800) {
+        let SIZE = buffer.length;
+        if (SIZE < 64) return -1;
+        let mean = 0;
+        for (let i = 0; i < SIZE; i++) mean += buffer[i];
+        mean /= SIZE;
+        let centered = new Float32Array(SIZE);
+        let sumSq = 0;
+        for (let i = 0; i < SIZE; i++) {
+            const v = buffer[i] - mean;
+            centered[i] = v;
+            sumSq += v * v;
+        }
+        let rootMeanSq = Math.sqrt(sumSq / SIZE);
+        if (rootMeanSq < minRms) return -1;
         let c = new Float32Array(SIZE), halfSize = Math.floor(SIZE / 2);
-        for (let i = 0; i < halfSize; i++) { let sum = 0; for (let j = 0; j < SIZE - i; j++) { sum += buffer[j] * buffer[j + i]; } c[i] = sum; }
-        let d = 0; while (d < halfSize - 1 && c[d] > c[d + 1]) d++;
-        let maxval = -1, maxpos = -1; for (let i = d; i < halfSize; i++) { if (c[i] > maxval) { maxval = c[i]; maxpos = i; } }
-        if (maxpos <= 0 || maxval < c[0] * 0.3) return -1;
+        for (let i = 0; i < halfSize; i++) {
+            let sum = 0;
+            for (let j = 0; j < SIZE - i; j++) sum += centered[j] * centered[j + i];
+            c[i] = sum;
+        }
+        if (c[0] <= 0) return -1;
+        let d = 0;
+        while (d < halfSize - 1 && c[d] > c[d + 1]) d++;
+        let maxval = -1, maxpos = -1;
+        for (let i = d; i < halfSize; i++) {
+            if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+        }
+        if (maxpos <= 0 || maxval < c[0] * minCorrRatio) return -1;
         let truePos = maxpos;
-        if (maxpos > 0 && maxpos < halfSize - 1) { let x1 = c[maxpos - 1], x2 = c[maxpos], x3 = c[maxpos + 1], a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2; if (a < 0) truePos = maxpos - b / (2 * a); }
-        let freq = sampleRate / truePos; if (freq < 45 || freq > 2800) return -1; return freq;
+        if (maxpos > 0 && maxpos < halfSize - 1) {
+            let x1 = c[maxpos - 1], x2 = c[maxpos], x3 = c[maxpos + 1];
+            let a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+            if (a < 0) truePos = maxpos - b / (2 * a);
+        }
+        let freq = sampleRate / truePos;
+        if (freq < minFreq || freq > maxFreq) return -1;
+        return freq;
+    }
+
+    function estimateTwoSourceChannelFreq(buf, sr) {
+        let f = autoCorrelate(buf, sr, 0.015, 0.25, 30, 3200);
+        if (f > 0) return f;
+        f = autoCorrelate(buf, sr, 0.004, 0.14, 18, 3500);
+        if (f > 0) return f;
+        return -1;
     }
 
     function calculatePhaseDifference(dataA, dataB, freq, sampleRate, idxA = null, idxB = null) {
@@ -3384,6 +3482,7 @@ async function checkAppVersion() {
         if (typeof closeFftHarmonicTable === 'function') closeFftHarmonicTable(true);
         fftSelectedPeakFreq = null;
         fftLastAnalysis = null;
+        if (typeof window.clearCachedFftSnapshot === 'function') window.clearCachedFftSnapshot();
         const fftOverlay = document.getElementById('fftModalOverlay');
         if (fftOverlay) { fftOverlay.classList.remove('animUI-visible'); fftOverlay.style.display = 'none'; }
         const fftInputEl = document.getElementById('fftTargetFreq');
@@ -3846,11 +3945,6 @@ async function checkAppVersion() {
     function openCalibModal(focusSourceRef = false) {
         const overlay = document.getElementById('calibModalOverlay');
         if (overlay) overlay.style.display = 'flex';
-        const chBBox = document.getElementById('calibChannelBBox');
-        if (chBBox) {
-            chBBox.style.display = (getActiveChannelMode() === '2') ? 'block' : 'none';
-        }
-        updateCalibDisplay();
         updateSourceRefUI();
         if (focusSourceRef) {
             setTimeout(() => {
@@ -3873,94 +3967,16 @@ async function checkAppVersion() {
         }
     }
 
-    function getLatestRawDb(channel) {
-        const history = (channel === 'B') ? dbHistoryB : dbHistoryA;
-        if (history.length > 0) {
-            return history[history.length - 1].rawDb;
-        }
-        const cfg = channelConfig[channel];
-        if (cfg && cfg.active && cfg.data && cfg.index > 1024) {
-            const chunkSize = 1024;
-            const recent = new Float32Array(chunkSize);
-            const len = cfg.data.length, idx = cfg.index;
-            for (let i = 0; i < chunkSize; i++) {
-                recent[i] = cfg.data[((idx - chunkSize + i) % len + len) % len];
-            }
-            return calculateRMSdB(recent, channel, true);
-        }
-        return null;
-    }
-
-    function syncDbHistoryWithOffsets() {
-        dbHistoryA.forEach(item => {
-            if (typeof item.rawDb === 'number') {
-                item.db = Math.max(30.0, Math.min(120.0, item.rawDb + micCalibOffsetA));
-            }
-        });
-        dbHistoryB.forEach(item => {
-            if (typeof item.rawDb === 'number') {
-                item.db = Math.max(30.0, Math.min(120.0, item.rawDb + micCalibOffsetB));
-            }
-        });
-    }
-
-    function updateCalibDisplay() {
-        const rawAEl = document.getElementById('calibRawValueA');
-        const rawBEl = document.getElementById('calibRawValueB');
-        const offAEl = document.getElementById('calibOffsetDisplayA');
-        const offBEl = document.getElementById('calibOffsetDisplayB');
-
-        const lastA = getLatestRawDb('A');
-        const lastB = getLatestRawDb('B');
-
-        if (rawAEl) rawAEl.innerText = (lastA !== null) ? (lastA.toFixed(1) + "dB") : "-- dB (Chưa có mẫu)";
-        if (rawBEl) rawBEl.innerText = (lastB !== null) ? (lastB.toFixed(1) + "dB") : "-- dB (Chưa có mẫu)";
-
-        if (offAEl) offAEl.innerText = (micCalibOffsetA >= 0 ? "+" : "") + micCalibOffsetA.toFixed(1) + "dB";
-        if (offBEl) offBEl.innerText = (micCalibOffsetB >= 0 ? "+" : "") + micCalibOffsetB.toFixed(1) + "dB";
-    }
-
-    function applyCalibFromRef(channel) {
-        let inputId = (channel === 'B') ? 'calibRefInputB' : 'calibRefInputA';
-        let refVal = parseFloat(document.getElementById(inputId).value);
-        if (isNaN(refVal) || refVal <= 0) {
-            alert("Vui lòng nhập Mức cường độ âm chuẩn hợp lệ (dB)!");
-            return;
-        }
-
-        let rawVal = getLatestRawDb(channel);
-        if (rawVal === null) {
-            alert(` Chưa có dữ liệu âm thanh đo được trên Kênh ${channel}! Vui lòng bật Micro và bấm "Đo / Dừng"lấy mẫu trước khi hiệu chuẩn.`);
-            return;
-        }
-
-        let offset = refVal - rawVal;
-        if (channel === 'B') {
-            micCalibOffsetB = offset;
-            localStorage.setItem('fox_mic_calib_offset_b', offset.toString());
-        } else {
-            micCalibOffsetA = offset;
-            localStorage.setItem('fox_mic_calib_offset_a', offset.toString());
-        }
-
-        syncDbHistoryWithOffsets();
-        updateCalibDisplay();
-        if (getDisplayMode() === 'dbMeter' && typeof drawFrame === 'function') drawFrame();
-        alert(` Đã hiệu chuẩn Kênh ${channel}! Offset mới ΔL = ${offset >= 0 ? '+' : ''}${offset.toFixed(1)} dB`);
-    }
-
     function resetCalibOffsets() {
         micCalibOffsetA = 0.0;
         micCalibOffsetB = 0.0;
-        localStorage.removeItem('fox_mic_calib_offset_a');
-        localStorage.removeItem('fox_mic_calib_offset_b');
-        document.getElementById('calibRefInputA').value = '';
-        document.getElementById('calibRefInputB').value = '';
+        try {
+            localStorage.removeItem('fox_mic_calib_offset_a');
+            localStorage.removeItem('fox_mic_calib_offset_b');
+        } catch (e) {}
         clearSourceRefCalibration(true);
-        syncDbHistoryWithOffsets();
-        updateCalibDisplay();
         if (getDisplayMode() === 'dbMeter' && typeof drawFrame === 'function') drawFrame();
-        alert("Đã đặt lại Offset Micro về 0 dB và xóa mốc chuẩn (r₀, L₀)!");
+        alert("Đã xóa mốc chuẩn nguồn âm (r₀, L₀) về mặc định!");
     }
 
     function openMcdModal() {
@@ -4959,7 +4975,7 @@ async function checkAppVersion() {
                 let v = dataA[((idxA - 2048 + i) % len + len) % len] * oscAmpGainA;
                 recA[i] = v; sqA += v * v;
             }
-            let fA = autoCorrelate(recA, sampleRate);
+            let fA = estimateTwoSourceChannelFreq(recA, sampleRate);
             if (fA > 0) {
                 currentCalcFreqA = (!smooth || currentCalcFreqA === 0) ? fA : (currentCalcFreqA * 0.7 + fA * 0.3);
             }
@@ -4971,7 +4987,7 @@ async function checkAppVersion() {
                 let v = dataB[((idxB - 2048 + i) % len + len) % len] * oscAmpGainB;
                 recB[i] = v; sqB += v * v;
             }
-            let fB = autoCorrelate(recB, sampleRate);
+            let fB = estimateTwoSourceChannelFreq(recB, sampleRate);
             if (fB > 0) {
                 currentCalcFreqB = (!smooth || currentCalcFreqB === 0) ? fB : (currentCalcFreqB * 0.7 + fB * 0.3);
             }
@@ -6793,7 +6809,7 @@ async function checkAppVersion() {
         const safeText = sanitizeChatHtml(text);
         const formattedText = sender === 'bot' ? formatMathText(safeText) : safeText;
         let actionBtns = sender === 'bot'
-            ? `<button class="fox-speak-btn"onclick="speakFoxText(this)"title="Nghe AI đọc phản hồi">Nghe</button><button class="fox-copy-btn"onclick="copyFoxText(this)">Copy</button><button class="fox-export-btn"onclick="exportChatReport(this)">Tải báo cáo</button>`
+            ? `<button class="fox-speak-btn"onclick="speakFoxText(this)"title="Nghe AI đọc phản hồi">Nghe</button><button class="fox-copy-btn"onclick="copyFoxText(this)">Copy</button><button class="fox-export-btn"onclick="exportChatReport(this)">Lịch sử chat</button>`
             : '';
         let actionsBar = sender === 'bot' ? `<div class="fox-msg-actions-bar">${actionBtns}</div>` : '';
         html += `<div class="fox-msg-group"><div class="fox-msg-bubble">${formattedText}</div>${actionsBar}</div>`;
@@ -7138,6 +7154,7 @@ async function checkAppVersion() {
 
     const EXP_STORAGE_KEY = "daodongki_report_data";
     let cachedFftSnapshot = null;
+    window.clearCachedFftSnapshot = function () { cachedFftSnapshot = null; };
 
     function showExpToast(text) {
         let globalToast = document.getElementById("gs-global-toast");
@@ -7696,26 +7713,25 @@ async function checkAppVersion() {
         } catch (e) {}
 
         const targetPage = (window.FOX_REPORT_PAGE || "./report.html") + `?mode=${isDual ? "2" : "1"}`;
-        let reportWin = null;
-        try {
-            if (window._foxReportWinRef && !window._foxReportWinRef.closed) {
-                reportWin = window._foxReportWinRef;
-                reportWin.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
-                reportWin.focus();
-            }
-        } catch (e) { reportWin = null; }
-        if (!reportWin) {
-            reportWin = window.open(targetPage, "FoxLabReportWindow");
-            if (reportWin) {
-                window._foxReportWinRef = reportWin;
-                window._foxReportIsOpen = true;
-            } else {
-                const link = document.createElement("a");
-                link.href = targetPage;
-                link.target = "FoxLabReportWindow";
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+        if (window.shouldUseEmbeddedReportOverlay && window.shouldUseEmbeddedReportOverlay()) {
+            window.openEmbeddedReportOverlay(targetPage, payload);
+        } else {
+            let reportWin = null;
+            try {
+                if (window._foxReportWinRef && !window._foxReportWinRef.closed) {
+                    reportWin = window._foxReportWinRef;
+                    reportWin.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
+                    reportWin.focus();
+                }
+            } catch (e) { reportWin = null; }
+            if (!reportWin) {
+                reportWin = window.open(targetPage, "FoxLabReportWindow");
+                if (reportWin) {
+                    window._foxReportWinRef = reportWin;
+                    window._foxReportIsOpen = true;
+                } else {
+                    window.openEmbeddedReportOverlay(targetPage, payload);
+                }
             }
         }
         if (typeof syncExportReportButtonVisibility === "function") syncExportReportButtonVisibility();
@@ -7734,7 +7750,122 @@ async function checkAppVersion() {
         showExpToast(`Đã đồng bộ [${labelMap[resolvedFeatKey] || labelMap[featureType] || featureType}] sang báo cáo!`);
     };
 
+    window.shouldUseEmbeddedReportOverlay = function () {
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(window.navigator.standalone);
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1024;
+        return isStandalone || isMobile;
+    };
+
+    window.closeEmbeddedReportOverlay = function (fromPopstate = false) {
+        const overlay = document.getElementById("foxReportOverlay");
+        const iframe = document.getElementById("foxReportIframe");
+        if (overlay) {
+            overlay.style.display = "none";
+            overlay.setAttribute("aria-hidden", "true");
+        }
+        if (iframe) {
+            iframe.dataset.closing = "1";
+            try { iframe.src = "about:blank"; } catch (e) {}
+        }
+        window._foxReportOverlayOpen = false;
+        window._foxReportIsOpen = false;
+        try {
+            localStorage.removeItem("foxlab_report_open");
+            localStorage.removeItem("foxlab_report_heartbeat");
+        } catch (e) {}
+        if (!fromPopstate && window._foxReportHistoryPushed) {
+            window._foxReportHistoryPushed = false;
+            try { window.history.back(); } catch (e) {}
+        } else {
+            window._foxReportHistoryPushed = false;
+        }
+        if (typeof syncExportReportButtonVisibility === "function") syncExportReportButtonVisibility();
+        if (typeof restoreAudioAndLoopAfterOverlay === "function") restoreAudioAndLoopAfterOverlay();
+    };
+
+    window.openEmbeddedReportOverlay = function (targetPage, payload) {
+        let overlay = document.getElementById("foxReportOverlay");
+        let iframe = document.getElementById("foxReportIframe");
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "foxReportOverlay";
+            overlay.className = "fox-report-overlay";
+            iframe = document.createElement("iframe");
+            iframe.id = "foxReportIframe";
+            iframe.className = "fox-report-iframe";
+            iframe.title = "Phiếu báo cáo thí nghiệm FOX_LAB";
+            overlay.appendChild(iframe);
+            document.body.appendChild(overlay);
+        }
+        overlay.style.display = "flex";
+        overlay.setAttribute("aria-hidden", "false");
+        window._foxReportOverlayOpen = true;
+        window._foxReportIsOpen = true;
+
+        if (!window._foxReportPopstateBound) {
+            window._foxReportPopstateBound = true;
+            window.addEventListener("popstate", () => {
+                if (window._foxReportOverlayOpen) {
+                    window._foxReportHistoryPushed = false;
+                    window.closeEmbeddedReportOverlay(true);
+                }
+            });
+        }
+        if (!window._foxReportHistoryPushed) {
+            try {
+                window.history.pushState({ foxReportOverlay: true }, "");
+                window._foxReportHistoryPushed = true;
+            } catch (e) {}
+        }
+
+        if (iframe) {
+            iframe.dataset.closing = "0";
+            iframe.onload = () => {
+                if (iframe.dataset.closing === "1") return;
+                try {
+                    const cw = iframe.contentWindow;
+                    const path = cw && cw.location ? cw.location.pathname : "";
+                    if (path && !path.includes("report.html") && path !== "blank") {
+                        window.closeEmbeddedReportOverlay(false);
+                        return;
+                    }
+                    if (payload && cw) {
+                        cw.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
+                    }
+                    const doc = iframe.contentDocument;
+                    if (doc) {
+                        const backBtns = doc.querySelectorAll('[onclick*="returnToMainPage"], [title*="Quay lại"]');
+                        backBtns.forEach((b) => {
+                            if (b.dataset.foxEmbeddedBound === "1") return;
+                            b.dataset.foxEmbeddedBound = "1";
+                            b.addEventListener("click", (ev) => {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                try {
+                                    if (cw && typeof cw.persistReportEdits === "function") cw.persistReportEdits();
+                                } catch (e) {}
+                                window.closeEmbeddedReportOverlay(false);
+                            }, true);
+                        });
+                    }
+                } catch (e) {}
+            };
+            const currentSrc = iframe.getAttribute("src") || "";
+            if (!currentSrc || currentSrc === "about:blank" || !currentSrc.includes("report.html")) {
+                iframe.src = targetPage;
+            } else {
+                try {
+                    if (iframe.contentWindow && payload) {
+                        iframe.contentWindow.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
+                    }
+                } catch (e) {}
+            }
+        }
+        if (typeof syncExportReportButtonVisibility === "function") syncExportReportButtonVisibility();
+    };
+
     window.isFoxReportOpen = function () {
+        if (window._foxReportOverlayOpen) return true;
         try {
             if (window._foxReportWinRef) {
                 if (!window._foxReportWinRef.closed) return true;
@@ -7763,17 +7894,25 @@ async function checkAppVersion() {
     window.navigateToStandaloneReport = function () {
         const isDual = (typeof getActiveChannelMode === "function") && (getActiveChannelMode() === "2");
         window.syncChannelModeToReport(isDual);
+        let parsedPayload = null;
         try {
             const raw = localStorage.getItem(EXP_STORAGE_KEY);
-            if (raw) window.name = "FOXLAB_DATA:" + raw;
+            if (raw) {
+                window.name = "FOXLAB_DATA:" + raw;
+                parsedPayload = JSON.parse(raw);
+            }
         } catch (e) {}
         const targetPage = (window.FOX_REPORT_PAGE || "./report.html") + `?mode=${isDual ? "2" : "1"}`;
-        const reportWin = window.open(targetPage, "FoxLabReportWindow");
-        if (reportWin) {
-            window._foxReportWinRef = reportWin;
-            window._foxReportIsOpen = true;
+        if (window.shouldUseEmbeddedReportOverlay && window.shouldUseEmbeddedReportOverlay()) {
+            window.openEmbeddedReportOverlay(targetPage, parsedPayload);
         } else {
-            window.location.href = targetPage;
+            const reportWin = window.open(targetPage, "FoxLabReportWindow");
+            if (reportWin) {
+                window._foxReportWinRef = reportWin;
+                window._foxReportIsOpen = true;
+            } else {
+                window.openEmbeddedReportOverlay(targetPage, parsedPayload);
+            }
         }
         window.syncExportReportButtonVisibility();
     };

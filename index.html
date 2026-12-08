@@ -171,6 +171,7 @@
                             Δφ</button>
                         <button type="button" class="ap-menu-item" id="optKinematicsGraphs">2. Vẽ các đồ thị liên quan
                             (u-t, v-t, a-t)</button>
+                        <button type="button" class="ap-menu-item" id="optSingleFFT">3. Phân tích Họa âm (FFT)</button>
                         <button type="button" class="ap-menu-item" id="optTwoSourcePoints" style="display: none;">1.
                             Phân tích điểm (Xác định T, f)</button>
                         <button type="button" class="ap-menu-item" id="optTwoSourceOverlay" style="display: none;">2.
@@ -179,6 +180,7 @@
                             hợp sóng (u = uA + uB)</button>
                     </div>
                 </div>
+                <button id="btnManualResult" class="btn-green" style="display: none;" onclick="toggleManualResultHud()" title="Xem hoặc ẩn bảng kết quả phân tích điểm">Kết quả</button>
                 <button id="resetButton" class="btn-orange">Làm mới</button>
                 <button id="btnOscCalib" class="btn-orange" style="display: none;" onclick="openOscCalibModal()">Hiệu
                     chỉnh biên độ</button>
@@ -482,93 +484,19 @@
             onclick="event.stopPropagation()">
             <div class="modal-header" style="flex-shrink: 0; background: linear-gradient(90deg, #059669, #10b981); padding: 12px 16px;">
                 <span style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    Hiệu chuẩn Micro &amp; Mốc chuẩn Nguồn âm (r₀, L₀)
+                    Mốc chuẩn Nguồn âm (r₀, L₀)
                 </span>
                 <button class="btn-slate" onclick="closeCalibModal()"
                     style="padding: 2px 8px; font-size:12px;">Đóng</button>
             </div>
             <div style="flex: 1; min-height: 0; padding: 16px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; line-height: 1.5; font-size: 13px;">
-                <!-- PHẦN 1: HIỆU CHUẨN ĐỘ NHẠY MICRO -->
-                <div style="margin-bottom: 14px;">
-                    <div
-                        style="font-weight: 700; color: #059669; font-size: 13.5px; margin-bottom: 4px; text-transform: uppercase;">
-                        1. Hiệu chuẩn độ nhạy Micro (Tùy chọn theo máy chuẩn)
-                    </div>
-                    <p style="margin: 0 0 10px 0; color:#475569; font-size: 12.5px;">
-                        Đồng bộ độ nhạy Micro với <i>Máy đo Mức cường độ âm (dB) chuẩn</i> thực tế để loại bỏ sai số
-                        phần cứng (nếu có).
-                    </p>
-
-                    <div
-                        style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:10px;">
-                        <h4
-                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; gap:6px;">
-                            Hiệu chuẩn Kênh A
-                        </h4>
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Giá trị đo thô hiện tại
-                                (Uncalibrated):</label>
-                            <span id="calibRawValueA"
-                                style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#dc2626; font-size:14px;">--
-                                dB</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Nhập MCĐ Chuẩn từ Máy đo chuẩn
-                                (dB):</label>
-                            <input type="number" id="calibRefInputA" placeholder="VD: 75.0" step="0.1"
-                                style="width:100px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700; text-align:center;">
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Hằng số lệch bù (Offset ΔL):</label>
-                            <span id="calibOffsetDisplayA"
-                                style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#059669; font-size:14px;">+0.0
-                                dB</span>
-                            <button class="btn-green" onclick="applyCalibFromRef('A')"
-                                style="padding:4px 10px; font-size:12px;">Áp dụng A</button>
-                        </div>
-                    </div>
-
-                    <div id="calibChannelBBox"
-                        style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-                        <h4
-                            style="margin:0 0 8px 0; color:#0f172a; font-size:13.5px; display:flex; align-items:center; gap:6px;">
-                            Hiệu chuẩn Kênh B
-                        </h4>
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Giá trị đo thô hiện tại
-                                (Uncalibrated):</label>
-                            <span id="calibRawValueB"
-                                style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#2563eb; font-size:14px;">--
-                                dB</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Nhập MCĐ Chuẩn từ Máy đo chuẩn
-                                (dB):</label>
-                            <input type="number" id="calibRefInputB" placeholder="VD: 75.0" step="0.1"
-                                style="width:100px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700; text-align:center;">
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <label style="flex:1; font-weight:600; color:#334155;">Hằng số lệch bù (Offset ΔL):</label>
-                            <span id="calibOffsetDisplayB"
-                                style="font-family:'JetBrains Mono',monospace; font-weight:700; color:#059669; font-size:14px;">+0.0
-                                dB</span>
-                            <button class="btn-blue" onclick="applyCalibFromRef('B')"
-                                style="padding:4px 10px; font-size:12px;">Áp dụng B</button>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- PHẦN 2: XÁC ĐỊNH MỐC CHUẨN NGUỒN ÂM (r0, L0) TẠI CHỖ -->
                 <div
                     style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
                     <div
                         style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                         <span style="font-weight:700; color:#1d4ed8; font-size:13.5px; text-transform:uppercase;">
-                            2. Xác định mốc chuẩn nguồn âm (r₀, L₀) tại chỗ
+                            Xác định mốc chuẩn nguồn âm (r₀, L₀) tại chỗ
                         </span>
                         <span id="sourceRefBadge"
                             style="padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#fef3c7; color:#b45309; border:1px solid #fcd34d;">
@@ -786,7 +714,7 @@
                         <div class="fox-msg-actions-bar">
                             <button class="fox-speak-btn" onclick="speakFoxText(this)"
                                 title="Nghe AI đọc phản hồi">Nghe</button>
-                            <button class="fox-export-btn" onclick="exportChatReport(this)">Tải báo cáo</button>
+                            <button class="fox-export-btn" onclick="exportChatReport(this)">Lịch sử chat</button>
                         </div>
                     </div>
                 </div>
@@ -834,6 +762,11 @@
     <script>
         window.FOX_REPORT_PAGE = "report.html";
     </script>
+
+    <!-- Embedded Report Overlay (keeps measurement data intact on mobile & offline) -->
+    <div id="foxReportOverlay" class="fox-report-overlay" style="display:none;" aria-hidden="true">
+        <iframe id="foxReportIframe" class="fox-report-iframe" title="Phiếu báo cáo thí nghiệm FOX_LAB"></iframe>
+    </div>
 </body>
 
 </html>
