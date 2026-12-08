@@ -5418,6 +5418,9 @@ async function checkAppVersion() {
 
     function toggleFoxRole() {
         const btn = document.getElementById('foxRoleToggleBtn');
+        if (typeof foxChatHistory !== 'undefined' && Array.isArray(foxChatHistory)) {
+            foxChatHistory.length = 0;
+        }
         if (currentFoxRole === 'student') {
             currentFoxRole = 'teacher';
             btn.innerHTML = "GV";
@@ -6524,6 +6527,12 @@ async function checkAppVersion() {
             .replace(/<meta\b[^<]*>/gi, '');
         sanitized = sanitized.replace(/\s*on\w+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, '');
         sanitized = sanitized.replace(/(href|src)\s*=\s*(?:'javascript:[^']*'|"javascript:[^"]*"|javascript:[^\s>]+)/gi, '');
+        // Chuẩn hóa Markdown **...** sang <b>...</b>
+        sanitized = sanitized.replace(/\*\*([^\n*<>]+?)\*\*/g, '<b>$1</b>');
+        // Đồng bộ tô đậm cho các tiêu đề "Bước X: ..." nếu AI chưa bọc thẻ <b>
+        sanitized = sanitized.replace(/(^|\n|<br\s*\/?>)\s*(•\s*)?(Bước\s+\d+\s*:[^\n<]+)/gi, function (m, prefix, bullet, title) {
+            return (prefix || '') + (bullet || '') + '<b>' + title.trim() + '</b>';
+        });
         return sanitized;
     }
 
