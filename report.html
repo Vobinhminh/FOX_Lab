@@ -539,33 +539,6 @@
             position: relative;
         }
 
-        .graph-origin-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-family: 'Times New Roman', serif;
-            font-size: 8.5pt;
-            font-weight: bold;
-            padding: 1px 6px;
-            border-radius: 3px;
-            line-height: 1.3;
-            vertical-align: middle;
-            margin-left: 4px;
-            white-space: nowrap;
-        }
-
-        .graph-origin-real {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #6ee7b7;
-        }
-
-        .graph-origin-sim {
-            background: #fffbeb;
-            color: #92400e;
-            border: 1px solid #fcd34d;
-        }
-
         .graph-card-header {
             display: flex;
             justify-content: space-between;
@@ -578,6 +551,63 @@
             margin-bottom: 4px;
             padding-bottom: 3px;
             border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .graph-card-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .graph-source-badge {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 4px;
+            font-size: 8.8pt;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .graph-source-badge.is-real {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #6ee7b7;
+        }
+
+        .graph-source-badge.is-sim {
+            background: #fefce8;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .physics-eval-box {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 10.2pt;
+            line-height: 1.5;
+            color: #0f172a;
+            break-inside: avoid;
+        }
+
+        .physics-eval-title {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-size: 9.8pt;
+        }
+
+        .physics-eval-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .physics-eval-list li {
+            margin-bottom: 3px;
         }
 
         .graph-card canvas {
@@ -905,6 +935,21 @@
 
             table.data-table {
                 min-width: 0 !important;
+                border-collapse: separate !important;
+                border-spacing: 0 !important;
+            }
+
+            table.data-table th,
+            table.data-table td {
+                border-top: 1px solid #0f172a !important;
+                border-bottom: 1px solid #0f172a !important;
+                border-right: 1px solid #0f172a !important;
+                border-left: 0 !important;
+            }
+
+            table.data-table th:first-child,
+            table.data-table td:first-child {
+                border-left: 1px solid #0f172a !important;
             }
 
             .a4-sheet {
@@ -929,10 +974,32 @@
 
         .exporting-pdf .table-scroll-wrap {
             overflow: visible !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .exporting-pdf .sub-heading {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
         }
 
         .exporting-pdf table.data-table {
             min-width: 0 !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+        }
+
+        .exporting-pdf table.data-table th,
+        .exporting-pdf table.data-table td {
+            border-top: 1px solid #0f172a !important;
+            border-bottom: 1px solid #0f172a !important;
+            border-right: 1px solid #0f172a !important;
+            border-left: 0 !important;
+        }
+
+        .exporting-pdf table.data-table th:first-child,
+        .exporting-pdf table.data-table td:first-child {
+            border-left: 1px solid #0f172a !important;
         }
 
         .exporting-pdf [contenteditable="true"] {
@@ -946,6 +1013,7 @@
             margin: 0 !important;
             padding: 6mm 8mm !important;
             box-shadow: none !important;
+            border: none !important;
         }
 
         .exporting-pdf .report-part.page-break-part {
@@ -1488,6 +1556,15 @@
             <div class="part-title">
                 <span>PHẦN V. NHẬN XÉT CHUNG VÀ ĐÁNH GIÁ KẾT QUẢ THÍ NGHIỆM</span>
             </div>
+            <div class="physics-eval-box" contenteditable="true" id="physicsEvalNotes" oninput="schedulePersistReportEdits()">
+                <div class="physics-eval-title">V.1. Đánh giá sai số Vật lý &amp; Mô hình xử lý tín hiệu</div>
+                <ol class="physics-eval-list">
+                    <li><b>Kiểm soát AGC &amp; bộ lọc phần cứng:</b> Hệ thống tắt <code>echoCancellation</code>, <code>noiseSuppression</code>, <code>autoGainControl</code> ở tầng thu <code>getUserMedia</code>, áp dụng lọc thông dải 45–3000 Hz bằng bộ lọc IIR bậc 2 và cho phép hiệu chuẩn hệ số biên độ độc lập theo từng kênh để hạn chế méo biên độ và trôi pha phần cứng.</li>
+                    <li><b>Giới hạn mô hình khoảng cách từ mức cường độ âm (dB):</b> Công thức <i>r = r<sub>0</sub> · 10<sup>(L<sub>0</sub> − L)/20</sup></i> giả định nguồn điểm truyền âm trong không gian tự do không phản xạ; trong phòng học có tường, trần và bàn ghế phản xạ âm, sóng dội làm <i>L</i> đo được lớn hơn lý thuyết nên <i>r</i> tính toán có xu hướng nhỏ hơn khoảng cách thực (càng rõ khi đặt micro xa nguồn).</li>
+                    <li><b>Phân tích phổ FFT &amp; 2 nguồn đồng thời:</b> Dùng cửa sổ Hann kết hợp nội suy đỉnh parabol để giảm rò rỉ phổ; khi thu 2 kênh hoặc 2 micro rời, độ trễ lấy mẫu phần cứng và nhiễu nền tạo sai lệch pha tĩnh Δφ và dao động biên độ tức thời, cần đo trong môi trường ít dội âm và lấy trung bình nhiều chu kì.</li>
+                    <li><b>Đóng góp cốt lõi về mặt Vật lý:</b> Xây dựng mô hình đo lường sóng âm định lượng gồm tách thành phần dao động điều hòa bằng tự tương quan/cửa sổ Hann, tính vận tốc/gia tốc tức thời qua sai phân trung tâm bậc 4 pha bằng 0 (zero-phase), đo độ lệch pha bằng tương quan chéo nội suy parabol và mô hình hóa sóng tổng hợp / sóng phách theo nguyên lý chồng chất sóng.</li>
+                </ol>
+            </div>
             <div class="notes-box" contenteditable="true" id="studentNotes" oninput="schedulePersistReportEdits()">
                 1. Kết luận về các đại lượng đặc trưng của sóng âm khảo sát (chu kì, tần số, đồ thị liên quan u–v–a, phổ
                 họa âm, mức cường độ âm và so sánh 2 nguồn âm):
@@ -2005,6 +2082,12 @@
             return ` <span class="${cls}">${kenh}</span>`;
         }
 
+        function renderGraphSourceBadgeHtml(isRealMeasurement) {
+            return isRealMeasurement
+                ? `<span class="graph-source-badge is-real">Đo thực tế từ nguồn âm</span>`
+                : `<span class="graph-source-badge is-sim">Mô phỏng từ bảng số liệu</span>`;
+        }
+
         function computePayloadFingerprint(data) {
             if (!data || typeof data !== "object") return "";
             return JSON.stringify({
@@ -2239,8 +2322,8 @@
                     if (!rawOsc || typeof rawOsc !== "object") return;
                     const oscImg = rawOsc.imageBase64 || rawOsc.anhBase64 || (idx === 0 ? data.anhDoThiBase64 : null) || null;
                     const dtVal = normalizeNumber(rawOsc.deltaT_ms, 0);
-                    const cyclesVal = Number(normalizeNumber(rawOsc.soChuKi, 0).toFixed(2));
-                    const isDummyOsc = (data.isLiveMeasurement !== true) && !oscImg && cyclesVal === 5 && Math.abs(dtVal - 11.36) < 0.005;
+                    const cyclesVal = normalizeCycleCount(rawOsc.soChuKi, 0);
+                    const isDummyOsc = !oscImg && cyclesVal === 5 && Math.abs(dtVal - 11.36) < 0.005;
                     const hasRealOsc = Boolean(oscImg) || (dtVal > 0 && !isDummyOsc);
 
                     if (hasRealOsc) {
@@ -2252,8 +2335,6 @@
                             kenh: kenhLabel,
                             soChuKi: cyclesVal > 0 ? cyclesVal : 1,
                             deltaT_ms: Math.max(0, dtVal),
-                            T_ms: Math.max(0, normalizeNumber(rawOsc.T_ms, 0)),
-                            f_Hz: Math.max(0, normalizeNumber(rawOsc.f_Hz, 0)),
                             imageBase64: oscImg
                         });
                     }
@@ -2263,7 +2344,7 @@
             const extraChB = data.channelB || data.kenhB;
             if (allowDualEntries && extraChB && typeof extraChB === "object" && oscEntries.length < 2) {
                 const dtB = normalizeNumber(extraChB.deltaT_ms, 0);
-                const cycB = Number(normalizeNumber(extraChB.soChuKi, 1).toFixed(2));
+                const cycB = normalizeCycleCount(extraChB.soChuKi, 1);
                 const imgB = extraChB.imageBase64 || extraChB.anhBase64 || null;
                 if (dtB > 0 || imgB) {
                     if (oscEntries.length === 1 && !oscEntries[0].kenh) {
@@ -2273,8 +2354,6 @@
                         kenh: "Kênh B",
                         soChuKi: cycB > 0 ? cycB : 1,
                         deltaT_ms: Math.max(0, dtB),
-                        T_ms: Math.max(0, normalizeNumber(extraChB.T_ms, 0)),
-                        f_Hz: Math.max(0, normalizeNumber(extraChB.f_Hz, 0)),
                         imageBase64: imgB
                     });
                 }
@@ -2677,6 +2756,16 @@
             return fallback;
         }
 
+        function normalizeCycleCount(val, fallback = 1) {
+            const n = normalizeNumber(val, fallback);
+            return n > 0 ? Math.round(n * 100) / 100 : fallback;
+        }
+
+        function formatCycleDisplay(n) {
+            const v = normalizeCycleCount(n, 1);
+            return Number.isInteger(v) ? String(v) : v.toFixed(2);
+        }
+
         function applyHeaderAndMetaFields(data) {
             if (data.truong && byId("schoolName")) byId("schoolName").textContent = data.truong;
             if (data.toChuyenMon && byId("deptName")) byId("deptName").textContent = data.toChuyenMon;
@@ -2696,10 +2785,8 @@
         function normalizeSavedOscSingle(r, allowChannelTag = false) {
             return {
                 kenh: allowChannelTag ? normalizeChannelTag(r) : "",
-                soChuKi: Math.max(0.01, Number(normalizeNumber(r?.soChuKi, 1).toFixed(2))),
+                soChuKi: normalizeCycleCount(r?.soChuKi, 1),
                 deltaT_ms: Math.max(0, normalizeNumber(r?.deltaT_ms, 0)),
-                T_ms: Math.max(0, normalizeNumber(r?.T_ms, 0)),
-                f_Hz: Math.max(0, normalizeNumber(r?.f_Hz, 0)),
                 imageBase64: r?.imageBase64 || r?.anhBase64 || null
             };
         }
@@ -3038,7 +3125,7 @@
                 if (allowKin && kinEntries.length > 0) {
                     if (dualSourceMode) {
                         const applyToOverlay = (!feat || feat === "twoSource" || feat === "kinematics" || feat === "twoSource_overlay");
-                        const applyToSum = (!feat || feat === "twoSource" || feat === "twoSource_sum");
+                        const applyToSum = (!feat || feat === "twoSource" || feat === "kinematics" || feat === "twoSource_sum");
                         if (applyToOverlay) {
                             const overlayEntries = kinEntries.map((item) => Object.assign({}, item, { sumImageBase64: null }));
                             const resKin2 = applyDualEntries(kinRows2, overlayEntries, isBlankKinRow, isBlankKinPair, makeBlankKinPair);
@@ -3287,24 +3374,7 @@
             }
         }
 
-        function renderGraphOriginBadge(hasRealImg, badgeId = "") {
-            const idAttr = badgeId ? ` id="${badgeId}"` : "";
-            if (hasRealImg) {
-                return `<span${idAttr} class="graph-origin-badge graph-origin-real" title="Dữ liệu hình ảnh đồ thị thu nhận trực tiếp từ nguồn âm thực tế">Đo thực tế từ nguồn âm</span>`;
-            }
-            return `<span${idAttr} class="graph-origin-badge graph-origin-sim" title="Đồ thị dựng mô phỏng từ thông số bảng đo">Mô phỏng từ bảng số liệu</span>`;
-        }
-
-        function downgradeGraphOriginBadge(badgeId) {
-            if (!badgeId) return;
-            const el = byId(badgeId);
-            if (!el) return;
-            el.className = "graph-origin-badge graph-origin-sim";
-            el.title = "Đồ thị dựng mô phỏng từ thông số bảng đo";
-            el.textContent = "Mô phỏng từ bảng số liệu";
-        }
-
-        function drawBase64ToCanvas(canvasId, base64, fallbackFn, badgeId = "") {
+        function drawBase64ToCanvas(canvasId, base64, fallbackFn) {
             const c = byId(canvasId);
             if (!c) return Promise.resolve();
             return new Promise((resolve) => {
@@ -3320,7 +3390,6 @@
                     resolve();
                 };
                 img.onerror = () => {
-                    downgradeGraphOriginBadge(badgeId);
                     if (typeof fallbackFn === "function") fallbackFn();
                     resolve();
                 };
@@ -3331,9 +3400,9 @@
         // -------------------------------------------------------------------------
         // PHẦN I: ĐO CHU KÌ VÀ TẦN SỐ (ĐỒ THỊ & BẢNG)
         // -------------------------------------------------------------------------
-        function drawOscRowCanvas(canvasId, row, idx, badgeId = "") {
+        function drawOscRowCanvas(canvasId, row, idx) {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedOscWave(canvasId, row, idx), badgeId);
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedOscWave(canvasId, row, idx));
             }
             drawGeneratedOscWave(canvasId, row, idx);
             return Promise.resolve();
@@ -3353,16 +3422,16 @@
             ctx.lineTo(w, h / 2);
             ctx.stroke();
 
-            const N = Math.max(0.01, Number(row.soChuKi) || 1);
+            const N = normalizeCycleCount(row.soChuKi, 1);
             const dt = Number(row.deltaT_ms) || 0;
-            const T = dt > 0 ? dt / N : 0;
+            const T = dt > 0 ? Number((dt / N).toFixed(2)) : 0;
             const f = T > 0 ? 1000 / T : 0;
             const isChB = dualSourceMode && row.kenh && /b|2/i.test(row.kenh);
 
             const leftMargin = 55;
             const rightMargin = w - 55;
             const spanPx = rightMargin - leftMargin;
-            const cyclesToShow = Math.min(N, 12);
+            const cyclesToShow = Math.max(0.25, Math.min(N, 12));
             const pxPerCycle = spanPx / cyclesToShow;
             const amp = h * 0.34;
 
@@ -3396,9 +3465,10 @@
             ctx.fillStyle = "#0f172a";
             ctx.font = "bold 11.5px Times New Roman";
             const chTag = (dualSourceMode && row.kenh) ? ` [${row.kenh}]` : "";
+            const nDisp = formatCycleDisplay(N);
             const label = dt > 0
-                ? `Lần ${idx + 1}${chTag}: N = ${N} chu kì | Δt = ${dt.toFixed(2)} ms | T = ${T.toFixed(2)} ms | f = ${f.toFixed(1)} Hz`
-                : `Lần ${idx + 1}${chTag}: N = ${N} chu kì (Nhập Δt ở bảng I.2 để hiển thị thông số)`;
+                ? `Lần ${idx + 1}${chTag}: N = ${nDisp} chu kì | Δt = ${dt.toFixed(2)} ms | T = ${T.toFixed(2)} ms | f = ${f.toFixed(1)} Hz`
+                : `Lần ${idx + 1}${chTag}: N = ${nDisp} chu kì (Nhập Δt ở bảng I.2 để hiển thị thông số)`;
             ctx.fillText(label, 14, h - 8);
         }
 
@@ -3410,19 +3480,18 @@
 
             oscRows1.forEach((row, idx) => {
                 const canvasId = `canvasOsc1_${idx}`;
-                const badgeId = `badgeOsc1_${idx}`;
-                const hasReal = Boolean(row.imageBase64);
-                const N = Math.max(0.01, Number(row.soChuKi) || 1);
+                const N = normalizeCycleCount(row.soChuKi, 1);
+                const nDisp = formatCycleDisplay(N);
                 const dt = Number(row.deltaT_ms) || 0;
-                const T = (Number(row.T_ms) > 0) ? Number(row.T_ms) : (dt > 0 ? dt / N : 0);
-                const f = (Number(row.f_Hz) > 0) ? Number(row.f_Hz) : (T > 0 ? 1000 / T : 0);
+                const T = dt > 0 ? Number((dt / N).toFixed(2)) : 0;
+                const f = T > 0 ? 1000 / T : 0;
                 const chSuffix = (dualSourceMode && row.kenh) ? ` – ${row.kenh}` : "";
 
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${N}) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${nDisp})</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
@@ -3431,7 +3500,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawOscRowCanvas(canvasId, row, idx, badgeId);
+                drawOscRowCanvas(canvasId, row, idx);
             });
         }
 
@@ -3449,14 +3518,14 @@
             ctx.lineTo(w, h / 2);
             ctx.stroke();
 
-            const nA = Math.max(0.01, Number(pair.a.soChuKi) || 1);
+            const nA = normalizeCycleCount(pair.a.soChuKi, 1);
             const dtA = Number(pair.a.deltaT_ms) || 0;
-            const tA = dtA > 0 ? dtA / nA : 0;
+            const tA = dtA > 0 ? Number((dtA / nA).toFixed(2)) : 0;
             const fA = tA > 0 ? 1000 / tA : 0;
 
-            const nB = Math.max(0.01, Number(pair.b.soChuKi) || 1);
+            const nB = normalizeCycleCount(pair.b.soChuKi, 1);
             const dtB = Number(pair.b.deltaT_ms) || 0;
-            const tB = dtB > 0 ? dtB / nB : 0;
+            const tB = dtB > 0 ? Number((dtB / nB).toFixed(2)) : 0;
             const fB = tB > 0 ? 1000 / tB : 0;
 
             const leftMargin = 42;
@@ -3514,14 +3583,14 @@
             grid.innerHTML = "";
 
             oscRows2.forEach((pair, idx) => {
-                const nA = Math.max(0.01, Number(pair.a.soChuKi) || 1);
+                const nA = normalizeCycleCount(pair.a.soChuKi, 1);
                 const dtA = Number(pair.a.deltaT_ms) || 0;
-                const tA = dtA > 0 ? dtA / nA : 0;
+                const tA = dtA > 0 ? Number((dtA / nA).toFixed(2)) : 0;
                 const fA = tA > 0 ? 1000 / tA : 0;
 
-                const nB = Math.max(0.01, Number(pair.b.soChuKi) || 1);
+                const nB = normalizeCycleCount(pair.b.soChuKi, 1);
                 const dtB = Number(pair.b.deltaT_ms) || 0;
-                const tB = dtB > 0 ? dtB / nB : 0;
+                const tB = dtB > 0 ? Number((dtB / nB).toFixed(2)) : 0;
                 const fB = tB > 0 ? 1000 / tB : 0;
 
                 const hasDistinctImgs = Boolean(pair.a.imageBase64 && pair.b.imageBase64 && pair.a.imageBase64 !== pair.b.imageBase64);
@@ -3533,10 +3602,9 @@
                 if (hasDistinctImgs) {
                     const cIdA = `canvasOsc2A_${idx}`;
                     const cIdB = `canvasOsc2B_${idx}`;
-                    const badgeId = `badgeOsc2_${idx}`;
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (Kênh A &amp; Kênh B) ${renderGraphOriginBadge(true, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (Kênh A &amp; Kênh B)</span>${renderGraphSourceBadgeHtml(Boolean(pair.a.imageBase64 || pair.b.imageBase64))}</span>
  </div>
  <div class="dual-canvas-pair">
  <div class="dual-canvas-sub">
@@ -3559,15 +3627,13 @@
  </div>
  `;
                     grid.appendChild(card);
-                    drawOscRowCanvas(cIdA, pair.a, idx, badgeId);
-                    drawOscRowCanvas(cIdB, pair.b, idx, badgeId);
+                    drawOscRowCanvas(cIdA, pair.a, idx);
+                    drawOscRowCanvas(cIdB, pair.b, idx);
                 } else {
                     const canvasId = `canvasOsc2_${idx}`;
-                    const badgeId = `badgeOsc2_${idx}`;
-                    const hasReal = Boolean(sharedImg);
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B)</span>${renderGraphSourceBadgeHtml(Boolean(sharedImg))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_2Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="195"></canvas>
@@ -3577,7 +3643,7 @@
  `;
                     grid.appendChild(card);
                     if (sharedImg) {
-                        drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualOscWave(canvasId, pair, idx), badgeId);
+                        drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualOscWave(canvasId, pair, idx));
                     } else {
                         drawGeneratedDualOscWave(canvasId, pair, idx);
                     }
@@ -3588,9 +3654,9 @@
         // -------------------------------------------------------------------------
         // PHẦN II: KHẢO SÁT ĐỒ THỊ LIÊN QUAN u(t) - v(t) - a(t) (1 NGUỒN & 2 NGUỒN)
         // -------------------------------------------------------------------------
-        function drawKinRowCanvas(canvasId, row, idx, badgeId = "") {
+        function drawKinRowCanvas(canvasId, row, idx) {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedKinGraph(canvasId, row, idx), badgeId);
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedKinGraph(canvasId, row, idx));
             }
             drawGeneratedKinGraph(canvasId, row, idx);
             return Promise.resolve();
@@ -3692,8 +3758,6 @@
 
             kinRows1.forEach((row, idx) => {
                 const canvasId = `canvasKin1_${idx}`;
-                const badgeId = `badgeKin1_${idx}`;
-                const hasReal = Boolean(row.imageBase64);
                 const f = Number(row.f_Hz) || 0;
                 const A = Number(row.ampU) || 0;
                 const chSuffix = (dualSourceMode && row.kenh) ? ` – ${row.kenh}` : "";
@@ -3702,7 +3766,7 @@
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix}</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_DoThiLienQuan_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="190"></canvas>
@@ -3711,7 +3775,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawKinRowCanvas(canvasId, row, idx, badgeId);
+                drawKinRowCanvas(canvasId, row, idx);
             });
         }
 
@@ -3872,13 +3936,12 @@
                     const phaseInfo = computeDualPhaseInfo(fA, fB, pair.a.phi0, pair.b.phi0);
                     const ovImg = pair.a.overlayImageBase64 || pair.b.overlayImageBase64 || null;
                     const canvasId = `canvasDualPhase_${idx}`;
-                    const badgeId = `badgeDualPhase_${idx}`;
 
                     const card = document.createElement("div");
                     card.className = "graph-card";
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(ovImg), badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1}</span>${renderGraphSourceBadgeHtml(Boolean(ovImg))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II1_GhepSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
@@ -3888,7 +3951,7 @@
  `;
                     phaseGrid.appendChild(card);
                     if (ovImg) {
-                        drawBase64ToCanvas(canvasId, ovImg, () => drawGeneratedDualOverlayGraph(canvasId, pair, idx), badgeId);
+                        drawBase64ToCanvas(canvasId, ovImg, () => drawGeneratedDualOverlayGraph(canvasId, pair, idx));
                     } else {
                         drawGeneratedDualOverlayGraph(canvasId, pair, idx);
                     }
@@ -3904,13 +3967,12 @@
                     const sumInfo = computeWaveSuperpositionInfo(pair);
                     const smImg = pair.a.sumImageBase64 || pair.b.sumImageBase64 || null;
                     const canvasId = `canvasDualSum_${idx}`;
-                    const badgeId = `badgeDualSum_${idx}`;
 
                     const card = document.createElement("div");
                     card.className = "graph-card";
                     card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1} ${renderGraphOriginBadge(Boolean(smImg), badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1}</span>${renderGraphSourceBadgeHtml(Boolean(smImg))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II2_TongSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
@@ -3920,7 +3982,7 @@
  `;
                     sumGrid.appendChild(card);
                     if (smImg) {
-                        drawBase64ToCanvas(canvasId, smImg, () => drawGeneratedDualSumGraph(canvasId, pair, idx), badgeId);
+                        drawBase64ToCanvas(canvasId, smImg, () => drawGeneratedDualSumGraph(canvasId, pair, idx));
                     } else {
                         drawGeneratedDualSumGraph(canvasId, pair, idx);
                     }
@@ -4305,9 +4367,9 @@
         // -------------------------------------------------------------------------
         // PHẦN III: PHÂN TÍCH FFT – PHỔ TẦN SỐ VÀ ÂM SẮC
         // -------------------------------------------------------------------------
-        function drawFftRowCanvas(canvasId, row, idx, badgeId = "") {
+        function drawFftRowCanvas(canvasId, row, idx) {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedFftChart(canvasId, row, idx), badgeId);
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedFftChart(canvasId, row, idx));
             }
             drawGeneratedFftChart(canvasId, row, idx);
             return Promise.resolve();
@@ -4365,13 +4427,11 @@
 
             fftRows1.forEach((row, idx) => {
                 const canvasId = `canvasFFT1_${idx}`;
-                const badgeId = `badgeFFT1_${idx}`;
-                const hasReal = Boolean(row.imageBase64);
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon} ${renderGraphOriginBadge(hasReal, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon}</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan3_1Nguon_STT${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
@@ -4380,16 +4440,16 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawFftRowCanvas(canvasId, row, idx, badgeId);
+                drawFftRowCanvas(canvasId, row, idx);
             });
         }
 
         // -------------------------------------------------------------------------
         // PHẦN IV: ĐO MỨC CƯỜNG ĐỘ ÂM (dB)
         // -------------------------------------------------------------------------
-        function drawDbRowCanvas(canvasId, row, idx, badgeId = "") {
+        function drawDbRowCanvas(canvasId, row, idx) {
             if (row.imageBase64) {
-                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedDbChart(canvasId, row, idx), badgeId);
+                return drawBase64ToCanvas(canvasId, row.imageBase64, () => drawGeneratedDbChart(canvasId, row, idx));
             }
             drawGeneratedDbChart(canvasId, row, idx);
             return Promise.resolve();
@@ -4450,13 +4510,11 @@
 
             dbRows1.forEach((row, idx) => {
                 const canvasId = `canvasDb1_${idx}`;
-                const badgeId = `badgeDb1_${idx}`;
-                const hasReal = Boolean(row.imageBase64);
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m) ${renderGraphOriginBadge(hasReal, badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m)</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_1Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="175"></canvas>
@@ -4465,7 +4523,7 @@
  </div>
  `;
                 grid.appendChild(card);
-                drawDbRowCanvas(canvasId, row, idx, badgeId);
+                drawDbRowCanvas(canvasId, row, idx);
             });
         }
 
@@ -4536,13 +4594,12 @@
                 const rB = Number(pair.b.r) || 0;
                 const deltaR = Math.abs(rA - rB);
                 const sharedImg = pair.a.imageBase64 || pair.b.imageBase64 || null;
-                const badgeId = `badgeDb2_${idx}`;
 
                 const card = document.createElement("div");
                 card.className = "graph-card";
                 card.innerHTML = `
  <div class="graph-card-header">
- <span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName} ${renderGraphOriginBadge(Boolean(sharedImg), badgeId)}</span>
+ <span class="graph-card-title-wrap"><span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName}</span>${renderGraphSourceBadgeHtml(Boolean(sharedImg))}</span>
  <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_2Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="185"></canvas>
@@ -4553,7 +4610,7 @@
                 grid.appendChild(card);
 
                 if (sharedImg) {
-                    drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualDbChart(canvasId, pair, idx), badgeId);
+                    drawBase64ToCanvas(canvasId, sharedImg, () => drawGeneratedDualDbChart(canvasId, pair, idx));
                 } else {
                     drawGeneratedDualDbChart(canvasId, pair, idx);
                 }
@@ -4596,9 +4653,10 @@
             const listT = [], listF = [];
 
             oscRows1.forEach((row, idx) => {
-                const N = Number(row.soChuKi) > 0 ? Number(Number(row.soChuKi).toFixed(2)) : 1;
+                const N = normalizeCycleCount(row.soChuKi, 1);
+                const nDisp = formatCycleDisplay(N);
                 const dt = Number(row.deltaT_ms) || 0;
-                const T = dt > 0 ? dt / N : 0;
+                const T = dt > 0 ? Number((dt / N).toFixed(2)) : 0;
                 const f = T > 0 ? 1000 / T : 0;
                 if (T > 0) listT.push(T);
                 if (f > 0) listF.push(f);
@@ -4606,7 +4664,7 @@
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
  <td><strong>Lần ${idx + 1}</strong>${renderChannelBadgeHtml(row.kenh)}</td>
- <td contenteditable="true" onblur="updateOsc1(${idx}, 'soChuKi', this.textContent, this)">${N}</td>
+ <td contenteditable="true" onblur="updateOsc1(${idx}, 'soChuKi', this.textContent, this)">${nDisp}</td>
  <td contenteditable="true" onblur="updateOsc1(${idx}, 'deltaT_ms', this.textContent, this)">${dt.toFixed(2)}</td>
  <td>${T > 0 ? T.toFixed(2) : "—"}</td>
  <td>${f > 0 ? f.toFixed(1) : "—"}</td>
@@ -4634,15 +4692,13 @@
         function updateOsc1(i, k, val, cellEl) {
             const prevVal = oscRows1[i]?.[k];
             const n = parseFloat(String(val || "").replace(",", ".").trim());
-            if (!isNaN(n) && n >= 0) {
-                oscRows1[i][k] = k === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
-                oscRows1[i].T_ms = 0;
-                oscRows1[i].f_Hz = 0;
+            if (!isNaN(n) && (k === "soChuKi" ? n > 0 : n >= 0)) {
+                oscRows1[i][k] = k === "soChuKi" ? normalizeCycleCount(n, 1) : n;
             } else {
                 if (cellEl && prevVal !== undefined) {
-                    cellEl.textContent = k === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
+                    cellEl.textContent = k === "soChuKi" ? formatCycleDisplay(prevVal) : Number(prevVal).toFixed(2);
                 }
-                showToast("Vui lòng nhập giá trị số hợp lệ (≥ 0)!");
+                showToast(k === "soChuKi" ? "Vui lòng nhập số chu kì > 0!" : "Vui lòng nhập giá trị số hợp lệ (≥ 0)!");
             }
             renderOscTable1();
             renderOscGraphs1();
@@ -4679,15 +4735,17 @@
             const listTA = [], listFA = [], listTB = [], listFB = [], listDiff = [];
 
             oscRows2.forEach((pair, idx) => {
-                const nA = Number(pair.a.soChuKi) > 0 ? Number(Number(pair.a.soChuKi).toFixed(2)) : 1;
+                const nA = normalizeCycleCount(pair.a.soChuKi, 1);
+                const nADisp = formatCycleDisplay(nA);
                 const dtA = Number(pair.a.deltaT_ms) || 0;
-                const tA = (Number(pair.a.T_ms) > 0) ? Number(pair.a.T_ms) : (dtA > 0 ? dtA / nA : 0);
-                const fA = (Number(pair.a.f_Hz) > 0) ? Number(pair.a.f_Hz) : (tA > 0 ? 1000 / tA : 0);
+                const tA = dtA > 0 ? Number((dtA / nA).toFixed(2)) : 0;
+                const fA = tA > 0 ? 1000 / tA : 0;
 
-                const nB = Number(pair.b.soChuKi) > 0 ? Number(Number(pair.b.soChuKi).toFixed(2)) : 1;
+                const nB = normalizeCycleCount(pair.b.soChuKi, 1);
+                const nBDisp = formatCycleDisplay(nB);
                 const dtB = Number(pair.b.deltaT_ms) || 0;
-                const tB = (Number(pair.b.T_ms) > 0) ? Number(pair.b.T_ms) : (dtB > 0 ? dtB / nB : 0);
-                const fB = (Number(pair.b.f_Hz) > 0) ? Number(pair.b.f_Hz) : (tB > 0 ? 1000 / tB : 0);
+                const tB = dtB > 0 ? Number((dtB / nB).toFixed(2)) : 0;
+                const fB = tB > 0 ? 1000 / tB : 0;
 
                 if (tA > 0) listTA.push(tA);
                 if (fA > 0) listFA.push(fA);
@@ -4702,7 +4760,7 @@
                 trA.innerHTML = `
  <td rowspan="2"><strong>Lần ${idx + 1}</strong></td>
  <td><span class="ch-badge ch-badge-a">Nguồn 1 (Kênh A)</span></td>
- <td contenteditable="true" onblur="updateOsc2(${idx}, 'a', 'soChuKi', this.textContent, this)">${nA}</td>
+ <td contenteditable="true" onblur="updateOsc2(${idx}, 'a', 'soChuKi', this.textContent, this)">${nADisp}</td>
  <td contenteditable="true" onblur="updateOsc2(${idx}, 'a', 'deltaT_ms', this.textContent, this)">${dtA.toFixed(2)}</td>
  <td>${tA > 0 ? tA.toFixed(2) : "—"}</td>
  <td>${fA > 0 ? fA.toFixed(1) : "—"}</td>
@@ -4714,7 +4772,7 @@
                 const trB = document.createElement("tr");
                 trB.innerHTML = `
  <td><span class="ch-badge ch-badge-b">Nguồn 2 (Kênh B)</span></td>
- <td contenteditable="true" onblur="updateOsc2(${idx}, 'b', 'soChuKi', this.textContent, this)">${nB}</td>
+ <td contenteditable="true" onblur="updateOsc2(${idx}, 'b', 'soChuKi', this.textContent, this)">${nBDisp}</td>
  <td contenteditable="true" onblur="updateOsc2(${idx}, 'b', 'deltaT_ms', this.textContent, this)">${dtB.toFixed(2)}</td>
  <td>${tB > 0 ? tB.toFixed(2) : "—"}</td>
  <td>${fB > 0 ? fB.toFixed(1) : "—"}</td>
@@ -4747,15 +4805,13 @@
         function updateOsc2(i, chKey, field, val, cellEl) {
             const prevVal = oscRows2[i]?.[chKey]?.[field];
             const n = parseFloat(String(val || "").replace(",", ".").trim());
-            if (!isNaN(n) && n >= 0) {
-                oscRows2[i][chKey][field] = field === "soChuKi" ? Math.max(0.01, Number(n.toFixed(2))) : n;
-                oscRows2[i][chKey].T_ms = 0;
-                oscRows2[i][chKey].f_Hz = 0;
+            if (!isNaN(n) && (field === "soChuKi" ? n > 0 : n >= 0)) {
+                oscRows2[i][chKey][field] = field === "soChuKi" ? normalizeCycleCount(n, 1) : n;
             } else {
                 if (cellEl && prevVal !== undefined) {
-                    cellEl.textContent = field === "soChuKi" ? String(prevVal) : Number(prevVal).toFixed(2);
+                    cellEl.textContent = field === "soChuKi" ? formatCycleDisplay(prevVal) : Number(prevVal).toFixed(2);
                 }
-                showToast("Vui lòng nhập giá trị số hợp lệ (≥ 0)!");
+                showToast(field === "soChuKi" ? "Vui lòng nhập số chu kì > 0!" : "Vui lòng nhập giá trị số hợp lệ (≥ 0)!");
             }
             renderOscTable2();
             renderOscGraphs2();
@@ -5061,7 +5117,7 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part" }
+                pagebreak: { mode: ["avoid-all", "css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-heading", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
             };
 
             html2pdf().set(opt).from(sheet).save().then(() => {
@@ -5117,7 +5173,7 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part" }
+                pagebreak: { mode: ["avoid-all", "css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-heading", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
             };
 
             const restoreState = () => {
@@ -5243,12 +5299,12 @@
                 targetRows.push(["PHẦN I (I.2): ĐO CHU KÌ VÀ TẦN SỐ - 1 NGUỒN"], ["Lần đo", "Kênh", "Số chu kì N", "Δt (ms)", "Chu kì T (ms)", "Tần số f (Hz)"]);
                 const validT = [], validF = [];
                 oscRows1.forEach((r, i) => {
-                    const N = Number(r.soChuKi) > 0 ? Number(Number(r.soChuKi).toFixed(2)) : 1;
-                    const T = r.deltaT_ms / N;
+                    const N = normalizeCycleCount(r.soChuKi, 1);
+                    const T = r.deltaT_ms > 0 ? Number((r.deltaT_ms / N).toFixed(2)) : 0;
                     const f = T > 0 ? 1000 / T : 0;
                     if (T > 0) validT.push(T);
                     if (f > 0) validF.push(f);
-                    targetRows.push([`Lần ${i + 1}`, "1 nguồn", N, Number(r.deltaT_ms).toFixed(2), T > 0 ? T.toFixed(2) : "—", f > 0 ? f.toFixed(1) : "—"]);
+                    targetRows.push([`Lần ${i + 1}`, "1 nguồn", formatCycleDisplay(N), Number(r.deltaT_ms).toFixed(2), T > 0 ? T.toFixed(2) : "—", f > 0 ? f.toFixed(1) : "—"]);
                 });
                 if (validT.length > 0) {
                     const stT = calcStats(validT), stF = calcStats(validF);
@@ -5258,17 +5314,17 @@
             } else {
                 targetRows.push(["PHẦN I (I.4): ĐO CHU KÌ VÀ TẦN SỐ - 2 NGUỒN"], ["Lần đo", "Nguồn / Kênh", "Số chu kì N", "Δt (ms)", "Chu kì T (ms)", "Tần số f (Hz)", "Độ lệch Δf (Hz)"]);
                 oscRows2.forEach((p, i) => {
-                    const nA = Number(p.a.soChuKi) > 0 ? Number(Number(p.a.soChuKi).toFixed(2)) : 1;
-                    const tA = p.a.deltaT_ms > 0 ? p.a.deltaT_ms / nA : 0;
+                    const nA = normalizeCycleCount(p.a.soChuKi, 1);
+                    const tA = p.a.deltaT_ms > 0 ? Number((p.a.deltaT_ms / nA).toFixed(2)) : 0;
                     const fA = tA > 0 ? 1000 / tA : 0;
 
-                    const nB = Number(p.b.soChuKi) > 0 ? Number(Number(p.b.soChuKi).toFixed(2)) : 1;
-                    const tB = p.b.deltaT_ms > 0 ? p.b.deltaT_ms / nB : 0;
+                    const nB = normalizeCycleCount(p.b.soChuKi, 1);
+                    const tB = p.b.deltaT_ms > 0 ? Number((p.b.deltaT_ms / nB).toFixed(2)) : 0;
                     const fB = tB > 0 ? 1000 / tB : 0;
 
                     const diffStr = (fA > 0 && fB > 0) ? Math.abs(fA - fB).toFixed(1) : "—";
-                    targetRows.push([`Lần ${i + 1}`, "Nguồn 1 (Kênh A)", nA, Number(p.a.deltaT_ms).toFixed(2), tA > 0 ? tA.toFixed(2) : "—", fA > 0 ? fA.toFixed(1) : "—", diffStr]);
-                    targetRows.push([`Lần ${i + 1}`, "Nguồn 2 (Kênh B)", nB, Number(p.b.deltaT_ms).toFixed(2), tB > 0 ? tB.toFixed(2) : "—", fB > 0 ? fB.toFixed(1) : "—", ""]);
+                    targetRows.push([`Lần ${i + 1}`, "Nguồn 1 (Kênh A)", formatCycleDisplay(nA), Number(p.a.deltaT_ms).toFixed(2), tA > 0 ? tA.toFixed(2) : "—", fA > 0 ? fA.toFixed(1) : "—", diffStr]);
+                    targetRows.push([`Lần ${i + 1}`, "Nguồn 2 (Kênh B)", formatCycleDisplay(nB), Number(p.b.deltaT_ms).toFixed(2), tB > 0 ? tB.toFixed(2) : "—", fB > 0 ? fB.toFixed(1) : "—", ""]);
                 });
             }
         }
@@ -5515,6 +5571,51 @@
             };
             window.addEventListener("pagehide", handleReportExit);
             window.addEventListener("beforeunload", handleReportExit);
+
+            // Đồng bộ giới hạn phiên 30 phút (tự động thoát khi hết giờ, không hiện đếm ngược)
+            const REP_SESSION_LIMIT_MS = 30 * 60 * 1000;
+            let repExiting = false;
+            function exitReportOnTimeout() {
+                if (repExiting) return;
+                repExiting = true;
+                try { sessionStorage.setItem("foxlab_session_expired", "1"); } catch (e) {}
+                handleReportExit();
+                try { window.open('', '_self'); } catch (e) {}
+                try { window.close(); } catch (e) {}
+                setTimeout(() => {
+                    try { if (window.history.length > 1) window.history.back(); } catch (e) {}
+                }, 120);
+                setTimeout(() => {
+                    try { window.location.replace('about:blank'); } catch (e) { window.location.href = 'about:blank'; }
+                }, 250);
+            }
+            function checkReportSessionTimeout() {
+                try {
+                    if (sessionStorage.getItem("foxlab_session_expired") === "1") {
+                        exitReportOnTimeout();
+                        return;
+                    }
+                    const startTs = parseInt(sessionStorage.getItem("foxlab_session_start_ts") || "0", 10);
+                    if (Number.isFinite(startTs) && startTs > 0 && (Date.now() - startTs) >= REP_SESSION_LIMIT_MS) {
+                        exitReportOnTimeout();
+                    }
+                } catch (e) {}
+            }
+            if (syncChannel) {
+                const prevOnMsg = syncChannel.onmessage;
+                syncChannel.onmessage = (ev) => {
+                    if (ev && ev.data && ev.data.type === "SESSION_EXPIRED_EXIT") {
+                        exitReportOnTimeout();
+                        return;
+                    }
+                    if (typeof prevOnMsg === "function") prevOnMsg(ev);
+                };
+            }
+            setInterval(checkReportSessionTimeout, 5000);
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible") checkReportSessionTimeout();
+            });
+            checkReportSessionTimeout();
         });
     </script>
 </body>
