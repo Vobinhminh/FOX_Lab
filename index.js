@@ -406,6 +406,7 @@ async function checkAppVersion() {
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+    try { localStorage.removeItem('daodongki_report_data'); } catch (e) {}
         document.getElementById('trigger-fox-icon-container').innerHTML = FOX_AVATAR_SVG;
         document.getElementById('header-fox-icon-container').innerHTML = FOX_AVATAR_SVG;
         document.getElementById('msg-fox-icon-container').innerHTML = FOX_AVATAR_SVG;

@@ -603,11 +603,13 @@
 
         .physics-eval-list {
             margin: 0;
-            padding-left: 18px;
+            padding-left: 4px;
+            color: #0f172a;
         }
 
-        .physics-eval-list li {
-            margin-bottom: 3px;
+        .physics-eval-item {
+            margin-bottom: 4px;
+            color: #0f172a;
         }
 
         .graph-card canvas {
@@ -805,9 +807,9 @@
         }
 
         .notes-box {
-            border: 1px solid var(--border-dark);
-            min-height: 24mm;
-            padding: 7px 9px;
+            border: none;
+            min-height: 20mm;
+            padding: 2px 0;
             font-size: 11.5pt;
             line-height: 1.5;
             outline: none;
@@ -815,6 +817,34 @@
             width: 100%;
             break-inside: avoid;
             page-break-inside: avoid;
+        }
+
+        .notes-guide-wrap {
+            position: relative;
+            padding-right: 22px;
+        }
+
+        .notes-guide-close {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .notes-guide-close:hover {
+            background: #ef4444;
+            color: #ffffff;
         }
 
         .footer-sign {
@@ -987,8 +1017,150 @@
         }
 
         .exporting-pdf .per-row-graphs-grid {
-            gap: 6px !important;
+            display: block !important;
             margin-bottom: 6px !important;
+        }
+
+        .pdf-graph-row {
+            display: flex;
+            gap: 8px;
+            padding-top: 4px;
+            margin-bottom: 6px;
+            align-items: stretch;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .pdf-table-block,
+        .pdf-notes-sign-block {
+            padding-top: 4px;
+            padding-bottom: 4px;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .exporting-pdf .physics-eval-box {
+            font-size: 9.4pt !important;
+            line-height: 1.38 !important;
+            padding: 6px 10px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .notes-box {
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .notes-box:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 10.2pt;
+            pointer-events: none;
+        }
+
+        .exporting-pdf .notes-box:empty::before {
+            content: "" !important;
+        }
+
+        @media print {
+            .notes-box:empty::before {
+                content: "" !important;
+            }
+        }
+
+        .notes-guide {
+            font-size: 9.6pt;
+            line-height: 1.4;
+            color: #334155;
+            background: #f8fafc;
+            border-left: 3px solid #64748b;
+            padding: 4px 7px;
+            margin-bottom: 6px;
+        }
+
+        .note-dot-line {
+            display: block;
+            width: 100%;
+            height: 16px;
+            border-bottom: 1.2px dotted #334155;
+            margin-bottom: 4px;
+        }
+
+        .note-dot-line:last-child {
+            margin-bottom: 2px;
+        }
+
+        .pdf-result-wrap {
+            padding-top: 4px;
+            padding-bottom: 2px;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .exporting-pdf table.data-table th,
+        .exporting-pdf table.data-table td {
+            padding: 3px 5px !important;
+        }
+
+        .exporting-pdf .sub-heading {
+            margin: 5px 0 3px !important;
+        }
+
+        .exporting-pdf .part-title {
+            margin-top: 3px !important;
+            margin-bottom: 5px !important;
+            padding: 4px 8px !important;
+        }
+
+        .exporting-pdf .notes-box {
+            min-height: 16mm !important;
+            font-size: 10.2pt !important;
+            line-height: 1.38 !important;
+            padding: 2px 0 !important;
+            border: none !important;
+            box-sizing: border-box !important;
+            margin-bottom: 6px !important;
+        }
+
+        .exporting-pdf .report-part {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .exporting-pdf .result-box {
+            margin-bottom: 2px !important;
+        }
+
+        .exporting-pdf .footer-sign {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+            margin-top: 8px !important;
+            padding-bottom: 4px !important;
+        }
+
+        .exporting-pdf .footer-sign > div {
+            width: 48% !important;
+            text-align: center !important;
+        }
+
+        .exporting-pdf .sign-space {
+            height: 14mm !important;
+        }
+
+        .pdf-graph-row.single {
+            display: block;
+        }
+
+        .pdf-graph-row:not(.single) > .graph-card {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: calc(50% - 4px);
+            box-sizing: border-box;
         }
 
         .exporting-pdf table.data-table {
@@ -1030,7 +1202,7 @@
             page-break-before: always !important;
             break-before: page !important;
             margin-top: 0 !important;
-            padding-top: 4mm !important;
+            padding-top: 0 !important;
         }
     </style>
 </head>
@@ -1566,34 +1738,30 @@
             <div class="part-title">
                 <span>PHẦN V. NHẬN XÉT CHUNG VÀ ĐÁNH GIÁ KẾT QUẢ THÍ NGHIỆM</span>
             </div>
-            <div class="physics-eval-box" contenteditable="true" id="physicsEvalNotes" oninput="schedulePersistReportEdits()">
-                <div class="physics-eval-title">V.1. Đánh giá sai số Vật lý &amp; Mô hình xử lý tín hiệu</div>
-                <ol class="physics-eval-list">
-                    <li><b>Kiểm soát AGC &amp; bộ lọc phần cứng:</b> Hệ thống tắt <code>echoCancellation</code>, <code>noiseSuppression</code>, <code>autoGainControl</code> ở tầng thu <code>getUserMedia</code>, áp dụng lọc thông dải 45–3000 Hz bằng bộ lọc IIR bậc 2 và cho phép hiệu chuẩn hệ số biên độ độc lập theo từng kênh để hạn chế méo biên độ và trôi pha phần cứng.</li>
-                    <li><b>Giới hạn mô hình khoảng cách từ mức cường độ âm (dB):</b> Công thức <i>r = r<sub>0</sub> · 10<sup>(L<sub>0</sub> − L)/20</sup></i> giả định nguồn điểm truyền âm trong không gian tự do không phản xạ; trong phòng học có tường, trần và bàn ghế phản xạ âm, sóng dội làm <i>L</i> đo được lớn hơn lý thuyết nên <i>r</i> tính toán có xu hướng nhỏ hơn khoảng cách thực (càng rõ khi đặt micro xa nguồn).</li>
-                    <li><b>Phân tích phổ FFT &amp; 2 nguồn đồng thời:</b> Dùng cửa sổ Hann kết hợp nội suy đỉnh parabol để giảm rò rỉ phổ; khi thu 2 kênh hoặc 2 micro rời, độ trễ lấy mẫu phần cứng và nhiễu nền tạo sai lệch pha tĩnh Δφ và dao động biên độ tức thời, cần đo trong môi trường ít dội âm và lấy trung bình nhiều chu kì.</li>
-                    <li><b>Đóng góp cốt lõi về mặt Vật lý:</b> Xây dựng mô hình đo lường sóng âm định lượng gồm tách thành phần dao động điều hòa bằng tự tương quan/cửa sổ Hann, tính vận tốc/gia tốc tức thời qua sai phân trung tâm bậc 4 pha bằng 0 (zero-phase), đo độ lệch pha bằng tương quan chéo nội suy parabol và mô hình hóa sóng tổng hợp / sóng phách theo nguyên lý chồng chất sóng.</li>
-                </ol>
-            </div>
-            <div class="notes-box" contenteditable="true" id="studentNotes" oninput="schedulePersistReportEdits()">
-                1. Kết luận về các đại lượng đặc trưng của sóng âm khảo sát (chu kì, tần số, đồ thị liên quan u–v–a, phổ
-                họa âm, mức cường độ âm và so sánh 2 nguồn âm):
-                ........................................................................................................................................<br>
-                2. Phân tích nguyên nhân gây ra sai số trong quá trình thu âm bằng micro và hướng khắc phục (sử dụng bộ
-                lọc thông dải, chọn số chu kì <i>N</i> phù hợp...):
-                ........................................................................................................................................
-            </div>
-
-            <div class="footer-sign">
-                <div>
-                    <strong>ĐẠI DIỆN NHÓM HỌC SINH</strong><br>
-                    <em>(Ký và ghi rõ họ tên)</em>
-                    <div class="sign-space"></div>
+            <div class="pdf-notes-sign-block">
+                <div class="notes-box" contenteditable="true" id="studentNotes" oninput="schedulePersistReportEdits()">
+                    <div class="notes-guide notes-guide-wrap">
+                        <button type="button" class="notes-guide-close no-print" contenteditable="false" title="Xóa gợi ý" onclick="event.stopPropagation(); this.closest('.notes-guide').remove(); schedulePersistReportEdits();">×</button>
+                        <b>Gợi ý nhận xét &amp; đánh giá (theo các phần đã đo ở trên):</b> Nhận xét kết quả chu kì <i>T</i>, tần số <i>f</i>, đồ thị <i>u–v–a</i> (hoặc ghép sóng/tổng hợp 2 nguồn), phổ họa âm FFT, mức cường độ âm <i>L</i>; phân tích nguyên nhân gây sai số và đề xuất hướng khắc phục.
+                    </div>
+                    <span class="note-dot-line"></span>
+                    <span class="note-dot-line"></span>
+                    <span class="note-dot-line"></span>
+                    <span class="note-dot-line"></span>
+                    <span class="note-dot-line"></span>
                 </div>
-                <div>
-                    <strong>XÁC NHẬN CỦA GIÁO VIÊN HƯỚNG DẪN</strong><br>
-                    <em>(Nhận xét / Điểm đánh giá)</em>
-                    <div class="sign-space"></div>
+
+                <div class="footer-sign">
+                    <div>
+                        <strong>ĐẠI DIỆN NHÓM HỌC SINH</strong><br>
+                        <em>(Ký và ghi rõ họ tên)</em>
+                        <div class="sign-space"></div>
+                    </div>
+                    <div>
+                        <strong>XÁC NHẬN CỦA GIÁO VIÊN HƯỚNG DẪN</strong><br>
+                        <em>(Nhận xét / Điểm đánh giá)</em>
+                        <div class="sign-space"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2735,7 +2903,7 @@
                     if (el) el.textContent = defaultMeta[id];
                 });
                 if (byId("studentNotes")) {
-                    byId("studentNotes").innerHTML = "";
+                    byId("studentNotes").innerHTML = `<div class="notes-guide notes-guide-wrap"><button type="button" class="notes-guide-close no-print" contenteditable="false" title="Xóa gợi ý" onclick="event.stopPropagation(); this.closest('.notes-guide').remove(); schedulePersistReportEdits();">×</button><b>Gợi ý nhận xét &amp; đánh giá (theo các phần đã đo ở trên):</b> Nhận xét kết quả chu kì <i>T</i>, tần số <i>f</i>, đồ thị <i>u–v–a</i> (hoặc ghép sóng/tổng hợp 2 nguồn), phổ họa âm FFT, mức cường độ âm <i>L</i>; phân tích nguyên nhân gây sai số và đề xuất hướng khắc phục.</div>` + '<span class="note-dot-line"></span>'.repeat(5);
                 }
 
                 oscRows1 = [makeBlankOscSingle()];
@@ -2789,7 +2957,7 @@
             if (data.scaleY && byId("scaleY")) byId("scaleY").textContent = data.scaleY;
             if (data.sampleRate && byId("sampleRate")) byId("sampleRate").textContent = data.sampleRate;
             if (data.filterStatus && byId("filterStatus")) byId("filterStatus").textContent = data.filterStatus;
-            if (data.nhanXet && byId("studentNotes")) byId("studentNotes").innerHTML = data.nhanXet;
+            if (data.nhanXet && byId("studentNotes") && !String(data.nhanXet).includes("Kết luận về các đại lượng đặc trưng của sóng âm khảo sát")) byId("studentNotes").innerHTML = data.nhanXet;
         }
 
         function normalizeSavedOscSingle(r, allowChannelTag = false) {
@@ -3311,7 +3479,16 @@
         });
 
         window.addEventListener("focus", () => {
-            if (!isManualEditing) loadImmediateData(false, "focus");
+            if (!isManualEditing) try {
+                const isDirectStandaloneOpen = (window.self === window.top)
+                    && (!window.opener || window.opener.closed)
+                    && !(window.name && (window.name.startsWith("FOXLAB_DATA:") || window.name.startsWith("FOX-LAB_DATA:")))
+                    && !(window.location.hash && (window.location.hash.startsWith("#data=") || window.location.hash.startsWith("#report=")));
+                if (isDirectStandaloneOpen) {
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+            } catch (e) {}
+            loadImmediateData(false, "focus");
         });
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden && !isManualEditing) loadImmediateData(false, "visibility");
@@ -3502,7 +3679,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình I.1.${idx + 1}. Đồ thị 1 nguồn – Lần đo ${idx + 1}${chSuffix} (N = ${nDisp})</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3644,7 +3820,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình I.3.${idx + 1}. Đồ thị 2 nguồn – Lần đo ${idx + 1} (So sánh Kênh A &amp; Kênh B)</span>${renderGraphSourceBadgeHtml(Boolean(sharedImg))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan1_2Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="195"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3777,7 +3952,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình II.1.${idx + 1}. Đồ thị khảo sát 1 nguồn – Lần ${idx + 1}${chSuffix}</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_DoThiLienQuan_1Nguon_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3952,7 +4126,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình II.1.${idx + 1}. Đồ thị ghép sóng &amp; độ lệch pha – Lần ${idx + 1}</span>${renderGraphSourceBadgeHtml(Boolean(ovImg))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II1_GhepSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -3983,7 +4156,6 @@
                     card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình II.2.${idx + 1}. Đồ thị tổng sóng u(t) = u₁(t) + u₂(t) – Lần ${idx + 1}</span>${renderGraphSourceBadgeHtml(Boolean(smImg))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan2_II2_TongSong_Lan${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="620" height="190"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4442,7 +4614,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình III.1.${idx + 1}. Phổ FFT 1 nguồn – ${row.nguon}</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan3_1Nguon_STT${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4525,7 +4696,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình IV.1.${idx + 1}. Mức cường độ âm – ${row.viTri} (r = ${Number(row.r).toFixed(2)} m)</span>${renderGraphSourceBadgeHtml(Boolean(row.imageBase64))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_1Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="560" height="175"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4610,7 +4780,6 @@
                 card.innerHTML = `
  <div class="graph-card-header">
  <span class="graph-card-title-wrap"><span>Hình IV.3.${idx + 1}. Mức cường độ âm 2 nguồn – ${locName}</span>${renderGraphSourceBadgeHtml(Boolean(sharedImg))}</span>
- <button type="button" class="inline-btn inline-btn-img no-print" onclick="exportSingleCanvas('${canvasId}', 'Phan4_2Nguon_Diem${idx + 1}')">Tải hình</button>
  </div>
  <canvas id="${canvasId}" width="580" height="185"></canvas>
  <div class="graph-caption" contenteditable="true" oninput="schedulePersistReportEdits()">
@@ -4625,28 +4794,6 @@
                     drawGeneratedDualDbChart(canvasId, pair, idx);
                 }
             });
-        }
-
-        function exportSingleCanvas(canvasId, tag) {
-            const canvas = byId(canvasId);
-            if (!canvas) return;
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, "0");
-            const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-            const fileName = sanitizeFileName(`Fox-lab_${tag}_${stamp}`) + ".png";
-
-            canvas.toBlob((blob) => {
-                if (!blob) return;
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast(`Đã xuất ảnh đồ thị: ${fileName}`);
-            }, "image/png");
         }
 
         function calcStats(arr) {
@@ -5104,6 +5251,82 @@
         // -------------------------------------------------------------------------
         // XUẤT PDF / ẢNH / EXCEL CSV / IN A4
         // -------------------------------------------------------------------------
+        function prepareGraphGridsForPdf() {
+            document.querySelectorAll(".per-row-graphs-grid").forEach(grid => {
+                if (grid.querySelector(":scope > .pdf-graph-row")) return;
+                const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains("graph-card"));
+                if (cards.length === 0) return;
+                const isSingle = grid.classList.contains("single-item") || cards.length <= 1;
+                if (isSingle) {
+                    cards.forEach(card => {
+                        const row = document.createElement("div");
+                        row.className = "pdf-graph-row single";
+                        row.appendChild(card);
+                        grid.appendChild(row);
+                    });
+                } else {
+                    for (let i = 0; i < cards.length; i += 2) {
+                        const row = document.createElement("div");
+                        row.className = "pdf-graph-row";
+                        row.appendChild(cards[i]);
+                        if (cards[i + 1]) row.appendChild(cards[i + 1]);
+                        grid.appendChild(row);
+                    }
+                }
+            });
+
+            // Gom tiêu đề .sub-heading đi liền với .table-scroll-wrap vào khối .pdf-table-block
+            // (kèm padding-top: 4px để tránh rớt viền 1px và không tách rời tiêu đề khỏi bảng)
+            document.querySelectorAll(".table-scroll-wrap").forEach(wrap => {
+                if (wrap.parentElement && wrap.parentElement.classList.contains("pdf-table-block")) return;
+                const prev = wrap.previousElementSibling;
+                const totalH = (prev && prev.classList.contains("sub-heading") ? prev.offsetHeight : 0) + wrap.offsetHeight;
+                if (totalH > 880) return;
+                const block = document.createElement("div");
+                block.className = "pdf-table-block";
+                wrap.parentNode.insertBefore(block, (prev && prev.classList.contains("sub-heading")) ? prev : wrap);
+                if (prev && prev.classList.contains("sub-heading")) {
+                    block.appendChild(prev);
+                }
+                block.appendChild(wrap);
+            });
+
+            // Bọc .result-box trong .pdf-result-wrap (padding-top: 4px) để không rớt viền trên 1px khi sang trang
+            document.querySelectorAll(".result-box").forEach(box => {
+                if (box.parentElement && box.parentElement.classList.contains("pdf-result-wrap")) return;
+                const wrap = document.createElement("div");
+                wrap.className = "pdf-result-wrap";
+                box.parentNode.insertBefore(wrap, box);
+                wrap.appendChild(box);
+            });
+        }
+
+        function restoreGraphGridsAfterPdf() {
+            document.querySelectorAll(".pdf-result-wrap").forEach(wrap => {
+                const parent = wrap.parentNode;
+                while (wrap.firstChild) {
+                    parent.insertBefore(wrap.firstChild, wrap);
+                }
+                wrap.remove();
+            });
+            document.querySelectorAll(".pdf-table-block").forEach(block => {
+                const parent = block.parentNode;
+                while (block.firstChild) {
+                    parent.insertBefore(block.firstChild, block);
+                }
+                block.remove();
+            });
+            document.querySelectorAll(".per-row-graphs-grid").forEach(grid => {
+                const rows = Array.from(grid.querySelectorAll(":scope > .pdf-graph-row"));
+                rows.forEach(row => {
+                    while (row.firstChild) {
+                        grid.insertBefore(row.firstChild, row);
+                    }
+                    row.remove();
+                });
+            });
+        }
+
         function exportSelectedToPDF() {
             document.querySelectorAll(".tb-dropdown").forEach(el => el.classList.remove("open"));
             const sheet = byId("reportSheet");
@@ -5120,6 +5343,7 @@
             syncCheckboxes();
             showToast("Đang tạo file PDF (mỗi phần 1 trang riêng)...");
             sheet.classList.add("exporting-pdf");
+            prepareGraphGridsForPdf();
 
             const opt = {
                 margin: [8, 8, 8, 8],
@@ -5127,13 +5351,15 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
+                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".part-title", ".pdf-table-block", ".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".pdf-graph-row", ".physics-eval-box", ".pdf-result-wrap", ".result-box", ".pdf-notes-sign-block", ".notes-box", ".footer-sign"] }
             };
 
             html2pdf().set(opt).from(sheet).save().then(() => {
+                restoreGraphGridsAfterPdf();
                 sheet.classList.remove("exporting-pdf");
                 showToast(`Đã tải xuống file PDF: ${fileName}`);
             }).catch((err) => {
+                restoreGraphGridsAfterPdf();
                 sheet.classList.remove("exporting-pdf");
                 console.error(err);
                 showToast("Có lỗi xảy ra khi xuất PDF!");
@@ -5174,6 +5400,7 @@
 
             const sheet = byId("reportSheet");
             sheet.classList.add("exporting-pdf");
+            prepareGraphGridsForPdf();
             const safeFile = sanitizeFileName(`Fox-lab_${fileTag}`) + ".pdf";
             showToast(`Đang tạo ${safeFile}...`);
 
@@ -5183,10 +5410,11 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
+                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".part-title", ".pdf-table-block", ".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".pdf-graph-row", ".physics-eval-box", ".pdf-result-wrap", ".result-box", ".pdf-notes-sign-block", ".notes-box", ".footer-sign"] }
             };
 
             const restoreState = () => {
+                restoreGraphGridsAfterPdf();
                 sheet.classList.remove("exporting-pdf");
                 allParts.forEach(id => {
                     const el = byId(id);
