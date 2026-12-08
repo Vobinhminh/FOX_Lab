@@ -645,16 +645,8 @@ async function checkAppVersion() {
                 btnAnalysis.className = 'btn-slate';
             }
         } else {
-            // Dao động ký 1 nguồn + Tự dừng: THÊM chức năng "Phân tích FFT"
-            if (channelConfig.A.active && isPaused) {
-                btnAnalysis.disabled = false;
-                btnAnalysis.textContent = "Phân tích FFT";
-                btnAnalysis.className = 'btn-purple';
-            } else {
-                btnAnalysis.disabled = true;
-                btnAnalysis.textContent = "Phân tích FFT";
-                btnAnalysis.className = 'btn-slate';
-            }
+            btnAnalysis.style.display = 'none';
+            btnAnalysis.disabled = true;
         }
     }
 
@@ -671,13 +663,7 @@ async function checkAppVersion() {
             }
             openMcdModal();
         } else if (mode === '1') {
-            if (surveyMode !== 'auto') return;
-            if (isDemoMode) {
-                alert("Chức năng Phân tích Họa âm FFT chỉ dành cho bản Full.");
-                openLicenseModal();
-                return;
-            }
-            openFFTModal();
+            return;
         } else {
             if (surveyMode !== 'continuous') return;
             if (isDemoMode) {

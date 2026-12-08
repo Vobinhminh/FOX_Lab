@@ -978,9 +978,17 @@
             page-break-inside: avoid !important;
         }
 
-        .exporting-pdf .sub-heading {
-            break-after: avoid !important;
-            page-break-after: avoid !important;
+        .exporting-pdf .graph-card {
+            padding: 4px 6px !important;
+        }
+
+        .exporting-pdf .graph-card canvas {
+            max-height: 38mm !important;
+        }
+
+        .exporting-pdf .per-row-graphs-grid {
+            gap: 6px !important;
+            margin-bottom: 6px !important;
         }
 
         .exporting-pdf table.data-table {
@@ -1010,8 +1018,10 @@
         .exporting-pdf.a4-sheet {
             width: 194mm !important;
             max-width: 194mm !important;
+            min-height: 0 !important;
+            height: auto !important;
             margin: 0 !important;
-            padding: 6mm 8mm !important;
+            padding: 4mm 6mm !important;
             box-shadow: none !important;
             border: none !important;
         }
@@ -5117,7 +5127,7 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["avoid-all", "css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-heading", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
+                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
             };
 
             html2pdf().set(opt).from(sheet).save().then(() => {
@@ -5173,7 +5183,7 @@
                 image: { type: "jpeg", quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollY: 0 },
                 jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                pagebreak: { mode: ["avoid-all", "css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-heading", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
+                pagebreak: { mode: ["css", "legacy"], before: ".page-break-part", avoid: [".table-scroll-wrap", "table.data-table", "table.data-table tr", ".sub-title", ".chart-box", ".formula-box", ".graph-card", ".physics-eval-box"] }
             };
 
             const restoreState = () => {
