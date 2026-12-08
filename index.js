@@ -3997,7 +3997,6 @@ async function checkAppVersion() {
 
         buildDbHistory(dbHistoryA, channelConfig.A, 'A');
         buildDbHistory(dbHistoryB, channelConfig.B, 'B');
-        syncDbHistoryWithOffsets();
 
         const mode = getActiveChannelMode();
         const tableContainer = document.getElementById('mcdReportTableContainer');
