@@ -7735,9 +7735,15 @@ async function checkAppVersion() {
     };
 
     window.shouldUseEmbeddedReportOverlay = function () {
-        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(window.navigator.standalone);
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1024;
-        return isStandalone || isMobile;
+        const ua = navigator.userAgent || "";
+        const isMobileOrTabletUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|HarmonyOS|Tablet|Mobile/i.test(ua);
+        const isIPadDesktopMode = (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isCoarseOnlyTouch = Boolean(
+            window.matchMedia &&
+            window.matchMedia("(pointer: coarse)").matches &&
+            !window.matchMedia("(any-pointer: fine)").matches
+        );
+        return isMobileOrTabletUA || isIPadDesktopMode || isCoarseOnlyTouch;
     };
 
     window.closeEmbeddedReportOverlay = function (fromPopstate = false) {

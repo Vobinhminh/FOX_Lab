@@ -3460,7 +3460,7 @@
             syncChannel = new BroadcastChannel(CHANNEL_NAME);
             syncChannel.onmessage = (ev) => {
                 if (ev && ev.data) {
-                    if (ev.data.type === "REPORT_READY") return;
+                    if (ev.data.type === "REPORT_READY" || ev.data.type === "REPORT_CLOSED") return;
                     const payload = ev.data.payload || ev.data;
                     if (payload && typeof payload === "object" && payload._source !== "report_editor") {
                         applyIncomingData(payload, false, "broadcast");
@@ -3479,16 +3479,9 @@
         });
 
         window.addEventListener("focus", () => {
-            if (!isManualEditing) try {
-                const isDirectStandaloneOpen = (window.self === window.top)
-                    && (!window.opener || window.opener.closed)
-                    && !(window.name && (window.name.startsWith("FOXLAB_DATA:") || window.name.startsWith("FOX-LAB_DATA:")))
-                    && !(window.location.hash && (window.location.hash.startsWith("#data=") || window.location.hash.startsWith("#report=")));
-                if (isDirectStandaloneOpen) {
-                    localStorage.removeItem(STORAGE_KEY);
-                }
-            } catch (e) {}
-            loadImmediateData(false, "focus");
+            if (!isManualEditing) {
+                loadImmediateData(false, "focus");
+            }
         });
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden && !isManualEditing) loadImmediateData(false, "visibility");
