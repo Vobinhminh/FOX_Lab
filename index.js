@@ -7711,23 +7711,12 @@ async function checkAppVersion() {
         if (window.shouldUseEmbeddedReportOverlay && window.shouldUseEmbeddedReportOverlay()) {
             window.openEmbeddedReportOverlay(targetPage, payload);
         } else {
-            let reportWin = null;
+            // Trên máy tính: chỉ đồng bộ dữ liệu ngầm sang trang báo cáo (nếu đã mở), không tự động mở mới hay chuyển focus sang trang báo cáo
             try {
                 if (window._foxReportWinRef && !window._foxReportWinRef.closed) {
-                    reportWin = window._foxReportWinRef;
-                    reportWin.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
-                    reportWin.focus();
+                    window._foxReportWinRef.postMessage({ type: "SYNC_REPORT_DATA", payload }, "*");
                 }
-            } catch (e) { reportWin = null; }
-            if (!reportWin) {
-                reportWin = window.open(targetPage, "FoxLabReportWindow");
-                if (reportWin) {
-                    window._foxReportWinRef = reportWin;
-                    window._foxReportIsOpen = true;
-                } else {
-                    window.openEmbeddedReportOverlay(targetPage, payload);
-                }
-            }
+            } catch (e) {}
         }
         if (typeof syncExportReportButtonVisibility === "function") syncExportReportButtonVisibility();
 
@@ -7905,6 +7894,7 @@ async function checkAppVersion() {
             if (reportWin) {
                 window._foxReportWinRef = reportWin;
                 window._foxReportIsOpen = true;
+                try { reportWin.focus(); } catch (e) {}
             } else {
                 window.openEmbeddedReportOverlay(targetPage, parsedPayload);
             }
